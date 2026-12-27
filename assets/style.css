@@ -750,3 +750,21 @@ button { -webkit-tap-highlight-color: transparent; }
   .talk-comment-form .talk-comment-send { margin-left: auto; }
   .talk-admin-stats { gap: 5px; }
 }
+
+
+/* ===== Round 7: Tang/Song services, share guidance, mobile talk fullscreen ===== */
+.service-card.is-coming { border-style: dashed; background: linear-gradient(145deg, #ffffff 0%, #f7f7f3 100%); }
+.service-card.is-coming .service-link { color: #9a7a3a; }
+.service-card.is-coming .service-icon { filter: grayscale(0.35); }
+.share-actions .btn.is-unsupported { opacity: 0.72; }
+.talk-act-report { display: none !important; }
+
+@media (max-width: 680px) {
+  #talkModal { padding: 0; align-items: stretch; place-items: stretch; }
+  #talkModal .modal-backdrop { display: none; }
+  #talkModal .talk-modal { width: 100%; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; border-radius: 0; border: none; padding-top: env(safe-area-inset-top); }
+  #talkModal .talk-head { padding: 14px 52px 10px 16px; flex-wrap: wrap; align-items: center; }
+  #talkModal .talk-close { top: calc(12px + env(safe-area-inset-top)); }
+  #talkModal .talk-body { padding: 12px 14px calc(22px + env(safe-area-inset-bottom)); }
+}
+

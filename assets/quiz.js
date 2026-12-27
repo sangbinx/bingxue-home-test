@@ -268,7 +268,7 @@
   function headerHtml() {
     var q = state.round[state.idx];
     var total = state.questions.length ? state.questions.length : state.totalHint;
-    var sub = '小学 + 初中古诗词合并' + (total ? ' · 共 ' + total + ' 题' : '') + ' · 每轮 ' + QUIZ_SIZE + ' 题';
+    var sub = (total ? '共 ' + total + ' 题' : '') + ' · 每轮 ' + QUIZ_SIZE + ' 题';
     var progress = '';
     if (state.round.length) {
       if (state.finished) {
@@ -293,7 +293,7 @@
     modal.innerHTML = '<div class="modal-backdrop" data-quiz-close></div>' +
       '<div class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">' +
       headerHtml() +
-      '<div class="quiz-body"><div class="quiz-loading"><strong>正在准备古诗词题目…</strong><span>小学与初中古诗词合并，每轮 ' + QUIZ_SIZE + ' 题。</span></div></div>' +
+      '<div class="quiz-body"><div class="quiz-loading"><strong>正在准备古诗词题目…</strong><span>每轮 ' + QUIZ_SIZE + ' 题。</span></div></div>' +
       '</div>';
   }
 

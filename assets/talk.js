@@ -383,7 +383,6 @@
       '<b>' + esc(c.nickname || '诗友') + (c.is_admin ? '（管理员）' : '') + '：</b>' + esc(c.content) +
       '<span class="talk-comment-actions">' +
         '<button type="button" class="talk-link-btn' + (c.liked ? ' is-on' : '') + '" data-comment-like="' + c.id + '" data-post-id="' + c.post_id + '">' + (c.liked ? '♥' : '♡') + ' ' + (c.like_count || 0) + '</button>' +
-        '<button type="button" class="talk-link-btn" data-talk-report="' + c.id + '" data-report-type="comment">举报</button>' +
       '</span></div>';
   }
 
@@ -443,7 +442,6 @@
         '<button type="button" class="talk-act' + (p.liked ? ' is-on' : '') + '" data-talk-like="' + p.id + '">' + (p.liked ? '♥' : '♡') + ' ' + (p.like_count || 0) + '</button>' +
         '<button type="button" class="talk-act' + (p.favorited ? ' is-on' : '') + '" data-talk-fav="' + p.id + '">' + (p.favorited ? '★' : '☆') + ' ' + (p.favorite_count || 0) + '</button>' +
         '<button type="button" class="talk-act' + (state.expanded[p.id] ? ' is-on' : '') + '" data-talk-comments-toggle="' + p.id + '">💬 ' + (p.comment_count || 0) + '</button>' +
-        '<button type="button" class="talk-act talk-act-report" data-talk-report="' + p.id + '" data-report-type="post">举报</button>' +
       '</div>' +
       commentBlock +
     '</article>';

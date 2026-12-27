@@ -38,12 +38,16 @@
     home: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
     chat: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7A2.5 2.5 0 0 1 17.5 15H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 12.5v-7Z"/></svg>',
     edit: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
-    ai: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>'
+    ai: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>',
+    scroll: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    music: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'
   };
   var FEATURES = [
     { key: 'youxuan', title: '诗词优选', desc: '', icon: 'rank' },
     { key: 'poems', title: '诗词目录', desc: '', icon: 'book' },
     { key: 'player', title: '视频播放厅', desc: '爷孙诗语 · 爷孙健身', icon: 'player', videoLinks: true },
+    { key: 'tangshi', title: '唐诗300首', desc: '320 首 · 77 位诗人 · 按诗体与作者检索', icon: 'scroll' },
+    { key: 'songci', title: '宋词300首', desc: '即将上线 · 经典宋词选本', icon: 'music', comingSoon: true },
     { key: 'study', title: '学习中心', desc: '语文 · 英语 · 天文 · 地理闯关', icon: 'study' },
     { key: 'talk', title: '诗词交流区', desc: '留言互动 · 分享读诗 · 朗诵配图', icon: 'chat' },
     { key: 'ai', title: 'AI写诗', desc: '输入关键词，现场生成一首诗词', icon: 'ai' }
@@ -409,9 +413,9 @@
           '</span>' +
         '</div>';
       }
-      return '<button type="button" class="service-card" data-feature="' + f.key + '">' +
+      return '<button type="button" class="service-card' + (f.comingSoon ? ' is-coming' : '') + '" data-feature="' + f.key + '">' +
         '<span class="service-icon">' + ICONS[f.icon] + '</span>' +
-        '<span class="service-body"><h3>' + escapeHtml(f.title) + '</h3><p>' + escapeHtml(featureDesc(f)) + '</p><span class="service-link">进入 ↗</span></span>' +
+        '<span class="service-body"><h3>' + escapeHtml(f.title) + '</h3><p>' + escapeHtml(featureDesc(f)) + '</p><span class="service-link">' + (f.comingSoon ? '即将上线' : '进入 ↗') + '</span></span>' +
         '</button>';
     }).join('');
   }
@@ -987,7 +991,7 @@
     if (navigator.canShare) {
       try { return navigator.canShare({ files: [f] }); } catch (e) { return false; }
     }
-    return false;
+    return true;
   }
 
   function revokeShareUrl() {
@@ -1013,11 +1017,12 @@
           '<p class="modal-byline">文 / 冰雪　·　创作于 ' + escapeHtml(p.date) + '</p>' +
           '<div class="share-preview" id="sharePreview"><div class="share-loading">正在生成分享卡片…</div></div>' +
           '<div class="share-actions">' +
-            '<button type="button" class="btn btn-primary" data-share-action="copy" id="shareCopyBtn" disabled>复制图片</button>' +
+            '<button type="button" class="btn btn-primary" data-share-action="text" id="shareTextBtn">复制文字</button>' +
             '<button type="button" class="btn btn-blue" data-share-action="save" id="shareSaveBtn" disabled>保存图片</button>' +
-            '<button type="button" class="btn btn-secondary" data-share-action="share" id="shareSystemBtn" disabled>系统分享</button>' +
+            '<button type="button" class="btn btn-secondary" data-share-action="share" id="shareSystemBtn">系统分享</button>' +
+            '<button type="button" class="btn btn-secondary" data-share-action="copy" id="shareCopyBtn" disabled>复制图片</button>' +
           '</div>' +
-          '<p class="share-hint">手机可长按图片保存，或点「系统分享」发送到其他应用。</p>' +
+          '<p class="share-hint">发微信文字请点「复制文字」；发图片请点「保存图片」后从相册发送（微信输入框不支持粘贴图片）。手机也可长按下方图片保存；「系统分享」需浏览器支持，不支持时会给出提示。</p>' +
         '</div>' +
       '</div>';
     modal.hidden = false;
@@ -1037,8 +1042,9 @@
       if (saveBtn) saveBtn.disabled = false;
       if (sysBtn) {
         var canShare = canSystemShare(blob);
-        sysBtn.disabled = !canShare;
-        sysBtn.title = canShare ? '使用系统分享发送图片' : '当前浏览器不支持系统分享图片';
+        sysBtn.disabled = false;
+        sysBtn.classList.toggle('is-unsupported', !canShare);
+        sysBtn.title = canShare ? '使用系统分享发送图片' : '当前浏览器不支持系统分享图片，点击查看提示';
       }
     }).catch(function () {
       var prev = $('#sharePreview');
@@ -1057,20 +1063,47 @@
     syncBodyModal();
   }
 
+  function copyShareText() {
+    if (!state.sharePoem) return;
+    var p = state.sharePoem;
+    var body = cleanText(p.body).split('\n').filter(function (x) { return x.trim(); }).join('\n');
+    var text = p.title + '\n文 / 冰雪 · ' + p.date + '\n\n' + body + '\n\n冰雪诗词 · bingxue2026.com';
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(ok ? '已复制文字，可到微信输入框粘贴' : '复制文字失败，请长按选择文字');
+      } catch (e) { toast('复制文字失败，请长按选择文字'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('已复制文字，可到微信输入框粘贴');
+      }).catch(fallback);
+    } else fallback();
+  }
+
+  function shareImageCopySupported() {
+    return !!(navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem !== 'undefined' && window.isSecureContext);
+  }
+
   function copyShareImage() {
     if (!state.shareBlob) return;
-    if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') {
-      toast('当前浏览器不支持复制图片，请点保存图片');
+    if (!shareImageCopySupported()) {
+      toast('当前浏览器不支持复制图片：请点「保存图片」发图片，或点「复制文字」发微信');
       return;
     }
     try {
       navigator.clipboard.write([new ClipboardItem({ 'image/png': state.shareBlob })]).then(function () {
-        toast('已复制分享卡片');
+        toast('图片已写入剪贴板；微信输入框通常只支持粘贴文字，发图请点「保存图片」或「复制文字」');
       }).catch(function () {
-        toast('复制图片失败，请点保存图片');
+        toast('复制图片失败：微信等应用不支持粘贴图片，请点「保存图片」或「复制文字」');
       });
     } catch (e) {
-      toast('复制图片失败，请点保存图片');
+      toast('复制图片失败：请点「保存图片」发图片，或点「复制文字」发微信');
     }
   }
 
@@ -1084,27 +1117,39 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    toast('已保存分享卡片');
+    toast('已保存分享卡片，可到手机「下载」或相册中发送');
   }
 
   function systemShareImage() {
     if (!state.shareBlob || !state.sharePoem) return;
-    var f = shareFileFor(state.sharePoem, state.shareBlob);
-    if (!f || !navigator.share) {
-      toast('当前浏览器不支持系统分享图片');
+    if (typeof navigator.share !== 'function') {
+      toast('当前浏览器不支持系统分享图片，请点「保存图片」或「复制文字」分享');
       return;
     }
-    if (navigator.canShare) {
-      try { if (!navigator.canShare({ files: [f] })) { toast('当前浏览器不支持系统分享图片'); return; } } catch (e) {}
+    var f = shareFileFor(state.sharePoem, state.shareBlob);
+    if (!f) {
+      toast('当前浏览器不支持系统分享图片，请点「保存图片」或「复制文字」分享');
+      return;
     }
-    navigator.share({ files: [f], title: state.sharePoem.title, text: state.sharePoem.title }).catch(function (err) {
-      if (err && err.name !== 'AbortError') toast('系统分享未完成');
-    });
+    if (!canSystemShare(state.shareBlob)) {
+      toast('当前浏览器不支持分享图片文件（常见于微信内置浏览器），请点「保存图片」或「复制文字」分享');
+      return;
+    }
+    try {
+      navigator.share({ files: [f], title: state.sharePoem.title, text: state.sharePoem.title }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('系统分享未完成，请点「保存图片」或「复制文字」分享');
+      });
+    } catch (e) {
+      toast('系统分享未完成，请点「保存图片」或「复制文字」分享');
+    }
   }
 
   function openFeature(key) {
     if (key === 'talk') { if (window.BXTalk) window.BXTalk.open(); return; }
     if (key === 'ai') { openAiModal(); return; }
+    if (key === 'tangshi') { window.location.href = 'tangshi.html'; return; }
+    if (key === 'songci') { toast('宋词300首即将上线，等宋词选本文件补齐后开放。'); return; }
     if (key === 'player-videos') { openVideoFeature('videos'); return; }
     if (key === 'player-fitness') { openVideoFeature('fitness'); return; }
     BXBridge.openFeature(key);
@@ -1527,6 +1572,7 @@
       if (!action || action.disabled) return;
       var act = action.getAttribute('data-share-action');
       if (act === 'copy') copyShareImage();
+      else if (act === 'text') copyShareText();
       else if (act === 'save') saveShareImage();
       else if (act === 'share') systemShareImage();
     });
