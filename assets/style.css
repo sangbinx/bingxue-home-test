@@ -273,6 +273,15 @@ button { -webkit-tap-highlight-color: transparent; }
 .filter-clear { border: none; background: none; color: var(--blue-deep); cursor: pointer; font-size: 12px; font-weight: 600; }
 .filter-clear:hover { text-decoration: underline; }
 
+/* Theme view: simplified controls (no search, result count, sort, all/favorites chips, active pills) */
+#library.is-theme .search-row,
+#library.is-theme #sortSelect,
+#library.is-theme #activeFilters,
+#library.is-theme .scope-tab[data-scope="all"],
+#library.is-theme .scope-tab[data-scope="favorites"],
+#library.is-theme #genreChips .chip[data-genre="all"] { display: none; }
+#library.is-theme .library-toolbar { gap: 12px; }
+
 .poem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
 .poem-card { position: relative; display: flex; flex-direction: column; min-height: 220px; padding: 18px 18px 15px; border: 1px solid rgba(24, 33, 43, 0.1); border-left: 4px solid var(--accent, var(--green)); border-radius: 18px; background: linear-gradient(155deg, #ffffff 0%, var(--card-tint, #f7f9fb) 100%); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
 .poem-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: rgba(37, 99, 201, 0.28); }
@@ -449,8 +458,10 @@ button { -webkit-tap-highlight-color: transparent; }
   .container { width: min(100% - 28px, var(--container)); }
   .header-inner { gap: 4px 8px; padding: 7px 0; }
   .main-nav { flex: 0 0 100%; justify-content: space-between; gap: 0; }
-  .nav-link { padding: 4px 2px; font-size: 13px; }
-  .header-actions { flex: 0 0 100%; justify-content: flex-end; gap: 6px; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .main-nav { order: 3; flex: 0 0 100%; justify-content: space-between; gap: 0; }
+  .nav-link { padding: 4px 1px; font-size: 12.5px; }
+  .header-actions { order: 2; flex: 0 0 auto; margin-left: auto; justify-content: flex-end; gap: 6px; }
   .brand-text strong { font-size: 19px; }
   .brand-text small { font-size: 9px; }
   .brand-seal { width: 36px; height: 36px; }
@@ -525,4 +536,61 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 380px) {
   .theme-name { font-size: 14.5px; }
   .hero-actions { gap: 8px; }
+  .nav-link { font-size: 11.5px; padding: 4px 0; }
+}
+
+/* Poem challenge quiz */
+.quiz-root { z-index: 130; }
+.quiz-modal { position: relative; display: flex; flex-direction: column; width: min(720px, 100%); max-height: min(90vh, 900px); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 24px; background: linear-gradient(165deg, #ffffff 0%, #f6fbff 55%, #fff7f4 100%); box-shadow: 0 30px 80px rgba(12, 24, 40, 0.3); }
+.quiz-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 22px 58px 14px 26px; border-bottom: 1px dashed rgba(24, 33, 43, 0.16); }
+.quiz-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--blue-deep); }
+.quiz-title { margin: 4px 0 0; font-family: var(--serif); font-size: 24px; line-height: 1.3; color: var(--ink); }
+.quiz-sub { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.quiz-progress { min-width: 140px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 4px; }
+.quiz-progress-text { font-size: 13px; font-weight: 700; color: var(--blue-deep); white-space: nowrap; }
+.quiz-bar { width: 140px; height: 6px; border-radius: 999px; background: #e4ecf5; overflow: hidden; }
+.quiz-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green-mid), var(--blue)); transition: width 0.25s ease; }
+.quiz-body { padding: 20px 26px 22px; overflow-y: auto; }
+.quiz-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--blue-pale); color: var(--blue-deep); font-size: 12px; font-weight: 700; }
+.quiz-prompt { margin: 14px 0 18px; font-family: var(--serif); font-size: 22px; line-height: 1.65; color: var(--ink); }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: #ffffff; color: var(--ink); font-size: 16px; line-height: 1.5; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease; }
+.quiz-option:hover:not(:disabled) { border-color: var(--blue); background: #f8fbff; }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.is-correct { border-color: #2e7d4f; background: #eefaf1; color: #145a26; font-weight: 700; }
+.quiz-option.is-wrong { border-color: #c23a58; background: #fdf0f3; color: #9c2942; }
+.quiz-option .opt-mark { flex: 0 0 24px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #eef2f7; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.quiz-option.is-correct .opt-mark { background: #2e7d4f; color: #ffffff; }
+.quiz-option.is-wrong .opt-mark { background: #c23a58; color: #ffffff; }
+.quiz-explain { margin-top: 16px; padding: 13px 15px; border: 1px solid #dbe8fb; border-radius: 14px; background: #f4f9ff; color: var(--ink-soft); font-size: 14px; line-height: 1.75; }
+.quiz-explain.is-bad { border-color: #f0c2cd; background: #fff5f7; }
+.quiz-explain strong { display: block; margin-bottom: 4px; font-size: 13px; color: var(--blue-deep); }
+.quiz-explain.is-bad strong { color: var(--pink-deep); }
+.quiz-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 13px 26px 18px; border-top: 1px dashed rgba(24, 33, 43, 0.16); }
+.quiz-foot-note { font-size: 12px; color: var(--ink-faint); }
+.quiz-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quiz-actions #quizNextBtn:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
+.quiz-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 38px 10px; color: var(--ink-soft); text-align: center; }
+.quiz-result { padding: 8px 0 4px; text-align: center; }
+.quiz-score { font-family: var(--serif); font-size: 54px; line-height: 1.1; color: var(--blue-deep); }
+.quiz-score small { font-size: 20px; color: var(--ink-faint); }
+.quiz-result-title { margin: 10px 0 4px; font-family: var(--serif); font-size: 24px; color: var(--ink); }
+.quiz-result-desc { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.quiz-review { margin-top: 18px; text-align: left; }
+.quiz-review h4 { margin: 0 0 8px; font-size: 14px; color: var(--pink-deep); }
+.quiz-review-item { padding: 10px 12px; border: 1px solid #f0c2cd; border-radius: 12px; background: #fff7f9; margin-bottom: 8px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+.quiz-review-item b { color: var(--ink); }
+.quiz-review-item .r-ans { color: #145a26; font-weight: 700; }
+.quiz-best { margin-top: 10px; font-size: 12.5px; color: var(--ink-faint); }
+
+@media (max-width: 680px) {
+  .quiz-modal { width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; }
+  .quiz-head { padding: 18px 52px 12px 18px; flex-wrap: wrap; }
+  .quiz-title { font-size: 21px; }
+  .quiz-progress { align-items: flex-start; min-width: 0; }
+  .quiz-body { padding: 16px 18px 18px; }
+  .quiz-prompt { font-size: 19px; margin: 12px 0 14px; }
+  .quiz-option { padding: 12px 13px; font-size: 15px; }
+  .quiz-foot { padding: 12px 18px 16px; }
+  .quiz-actions { width: 100%; justify-content: space-between; }
 }

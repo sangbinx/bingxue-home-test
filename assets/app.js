@@ -353,9 +353,11 @@
       if (countEl) countEl.textContent = total;
       head.hidden = true;
       themeHead.hidden = false;
+      $('#library').classList.add('is-theme');
     } else {
       head.hidden = false;
       themeHead.hidden = true;
+      $('#library').classList.remove('is-theme');
     }
   }
 
@@ -485,6 +487,7 @@
 
   function renderActiveFilters() {
     var el = $('#activeFilters');
+    if (state.theme) { el.hidden = true; el.innerHTML = ''; return; }
     var parts = [];
     if (state.query) parts.push('<span class="filter-pill">关键词：' + escapeHtml(state.query) + ' <button type="button" data-clear="query" aria-label="清除关键词">×</button></span>');
     if (state.theme) parts.push('<span class="filter-pill">主题：' + escapeHtml(state.theme) + ' <button type="button" data-clear="theme" aria-label="清除主题">×</button></span>');
@@ -496,6 +499,8 @@
 
   function renderLibrary() {
     if (state.genre !== '词牌' && state.tune) state.tune = null;
+    var sortEl = $('#sortSelect');
+    if (sortEl) sortEl.value = state.sort;
     renderLibraryHead();
     renderTuneFilter();
     $$('.scope-tab', $('#scopeTabs')).forEach(function (btn) {
@@ -1303,10 +1308,10 @@
   }
 
   function bindEvents() {
-    $('#headerSearchBtn').addEventListener('click', function () {
-      var lib = $('#library');
-      if (lib) lib.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(function () { var inp = $('#searchInput'); if (inp) inp.focus(); }, 420);
+    $$('a[href="#library"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (state.theme || state.scope !== 'all' || state.genre !== 'all' || state.query || state.tune) resetFilters();
+      });
     });
     $('#headerOriginalBtn').addEventListener('click', function () { openFeature('home'); });
     $('#aboutOriginalBtn').addEventListener('click', function () { openFeature('home'); });
@@ -1333,14 +1338,16 @@
     $('#scopeTabs').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-scope]');
       if (!btn) return;
-      state.scope = btn.getAttribute('data-scope');
+      var next = btn.getAttribute('data-scope');
+      state.scope = (state.theme && state.scope === next) ? 'all' : next;
       state.visible = PAGE_SIZE;
       renderLibrary();
     });
     $('#genreChips').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-genre]');
       if (!btn) return;
-      state.genre = btn.getAttribute('data-genre');
+      var next = btn.getAttribute('data-genre');
+      state.genre = (state.theme && state.genre === next) ? 'all' : next;
       if (state.genre !== '词牌') state.tune = null;
       state.visible = PAGE_SIZE;
       renderLibrary();
@@ -1365,15 +1372,13 @@
       state.genre = 'all';
       state.tune = null;
       state.query = '';
+      state.sort = 'date-desc';
       var inp = $('#searchInput');
       if (inp) inp.value = '';
+      var sortEl = $('#sortSelect');
+      if (sortEl) sortEl.value = 'date-desc';
       state.visible = PAGE_SIZE;
       renderLibrary();
-      var lib = $('#library');
-      if (lib) lib.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    $('#themeFilterBack').addEventListener('click', function () {
-      resetFilters();
       var lib = $('#library');
       if (lib) lib.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -1559,9 +1564,12 @@
     state.theme = null;
     state.tune = null;
     state.query = '';
+    state.sort = 'date-desc';
     state.visible = PAGE_SIZE;
     var inp = $('#searchInput');
     if (inp) inp.value = '';
+    var sortEl = $('#sortSelect');
+    if (sortEl) sortEl.value = 'date-desc';
     renderLibrary();
   }
 
