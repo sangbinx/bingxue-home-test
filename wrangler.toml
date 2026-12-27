@@ -1,0 +1,10 @@
+# Cloudflare Workers 静态站点配置：首页改造测试版
+name = "bingxue-home-test"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "."
+
+[[routes]]
+pattern = "test.bingxue2026.com"
+custom_domain = true

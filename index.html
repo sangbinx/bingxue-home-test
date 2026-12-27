@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>冰雪诗词 · 首页改造测试版</title>
+<meta name="description" content="冰雪诗词全新首页：往日今朝、诗词总览、诗词优选、主题诗词与朗诵视频入口。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="assets/seal.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="#today" aria-label="冰雪诗词，回到往日今朝">
+      <img class="brand-seal" src="assets/seal.svg" alt="">
+      <span class="brand-text">
+        <strong>冰雪诗词</strong>
+        <small>每天一首 · 诗画古今</small>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a class="nav-link" href="#today">往日今朝</a>
+      <a class="nav-link" href="#library">诗词总览</a>
+      <a class="nav-link" href="#picks">诗词优选</a>
+      <a class="nav-link" href="#themes">主题诗词</a>
+      <a class="nav-link" href="#services">诗词探索</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="headerSearchBtn" aria-label="搜索诗库" title="搜索诗库">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      </button>
+      <button type="button" class="pill-btn original-link" id="headerOriginalBtn" title="打开冰雪诗词原站">原站入口</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="today">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span>BINGXUE POETRY · 往日今朝</div>
+        <div class="hero-meta-row">
+          <span class="date-chip" id="todayDate">正在翻开今日诗页…</span>
+          <span class="soft-chip" id="todayCount">往日今朝</span>
+        </div>
+        <div class="hero-poem-head">
+          <span class="genre-badge" id="heroGenre">诗</span>
+          <h1 class="hero-title" id="heroTitle">冰雪诗词</h1>
+          <p class="hero-byline" id="heroByline">文 / 冰雪</p>
+        </div>
+        <div class="hero-poem" id="heroBody">正在展卷…</div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="heroPlay">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            听朗诵
+          </button>
+          <button type="button" class="btn btn-blue" id="heroAnalyze">赏解析</button>
+          <button type="button" class="btn btn-secondary" id="heroCopy">复制全文</button>
+          <button type="button" class="btn btn-ghost" id="heroFav" aria-pressed="false">♡ 收藏</button>
+          <button type="button" class="btn-text" id="heroNext">下一首 →</button>
+        </div>
+        <p class="hero-note" id="heroNote">每天一首 · 诗画古今</p>
+      </div>
+
+      <div class="hero-art">
+        <div class="poem-slip" id="heroSlip">
+          <svg class="slip-mountains" viewBox="0 0 360 280" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 250 C50 205 86 220 122 186 C154 155 186 168 216 196 C242 220 262 180 292 162 C324 142 342 168 360 150 L360 280 L0 280 Z" fill="#b7d6c3" opacity=".55"/>
+            <path d="M0 262 C44 236 78 246 112 222 C150 195 178 206 210 228 C246 252 280 214 314 208 C336 204 350 214 360 206 L360 280 L0 280 Z" fill="#9cc4e4" opacity=".42"/>
+            <path d="M0 272 C60 250 110 262 158 244 C208 225 248 248 292 238 C326 230 344 238 360 232 L360 280 L0 280 Z" fill="#efb6c3" opacity=".34"/>
+          </svg>
+          <div class="slip-sun" aria-hidden="true"></div>
+          <div class="slip-content">
+            <div class="slip-header"><span>冰雪诗词</span><span>bingxue2026.com</span></div>
+            <div class="slip-title" id="slipTitle">今日诗笺</div>
+            <div class="slip-lines" id="slipLines"></div>
+            <div class="slip-bottom">
+              <span class="slip-date" id="slipDate"></span>
+              <span class="slip-seal">冰雪</span>
+            </div>
+            <div class="slip-footer">每天一首 · 诗画古今</div>
+          </div>
+        </div>
+        <div class="art-caption"><span>每日一诗</span><span>第 <b id="slipNum">—</b> 首</span></div>
+        <button type="button" class="btn btn-share" id="heroShare">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
+          分享卡片
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="themes-section section" id="themes">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">READ BY MOOD</div>
+          <h2 class="section-title">按此刻的心情，翻开一首诗</h2>
+          <p class="section-desc">从山水田园到人间烟火，挑一个主题，让诗词回到生活里。</p>
+        </div>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+  </section>
+
+  <section class="library-section section" id="library">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">EXPLORE THE COLLECTION</div>
+          <h2 class="section-title" id="libraryTitle">在 2103 首诗词里，此刻相遇</h2>
+          <p class="section-desc" id="libraryDesc">按诗号、标题、正文或主题，找一首想读的诗。</p>
+        </div>
+      </div>
+
+      <div class="library-toolbar">
+        <div class="search-row">
+          <label class="search-field" for="searchInput">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <input id="searchInput" type="search" placeholder="按诗号 1–2111、标题、正文或主题搜索，如：109、如梦令、冬日" autocomplete="off">
+            <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>×</button>
+          </label>
+          <div class="result-summary" id="resultSummary">正在载入…</div>
+        </div>
+
+        <div class="filter-row">
+          <div class="scope-tabs" id="scopeTabs" role="tablist" aria-label="诗库范围">
+            <button type="button" class="scope-tab is-active" data-scope="all" role="tab" aria-selected="true">全部 <span id="cntAll">2103</span></button>
+            <button type="button" class="scope-tab" data-scope="ranked" role="tab">优选 <span id="cntRanked">398</span></button>
+            <button type="button" class="scope-tab" data-scope="premium" role="tab">精品 <span id="cntPremium">185</span></button>
+            <button type="button" class="scope-tab" data-scope="excellent" role="tab">优秀 <span id="cntExcellent">213</span></button>
+            <button type="button" class="scope-tab" data-scope="favorites" role="tab">我的收藏 <span id="favCount">0</span></button>
+          </div>
+          <div class="toolbar-right">
+            <div class="genre-chips" id="genreChips" aria-label="按体裁筛选">
+              <button type="button" class="chip is-active" data-genre="all">全部</button>
+              <button type="button" class="chip" data-genre="七绝">七绝</button>
+              <button type="button" class="chip" data-genre="七律">七律</button>
+              <button type="button" class="chip" data-genre="五绝">五绝</button>
+              <button type="button" class="chip" data-genre="五律">五律</button>
+              <button type="button" class="chip" data-genre="词牌">词牌</button>
+            </div>
+            <select class="sort-select" id="sortSelect" aria-label="排序方式">
+              <option value="date-desc">最新创作</option>
+              <option value="date-asc">最早创作</option>
+              <option value="id">按诗号</option>
+              <option value="random">随机漫读</option>
+            </select>
+          </div>
+        </div>
+        <div class="active-filters" id="activeFilters" hidden></div>
+      </div>
+
+      <div class="poem-grid" id="poemGrid">
+        <div class="empty-state"><strong>正在翻开诗卷…</strong><span>稍等片刻，正在整理诗词。</span></div>
+      </div>
+      <div class="load-more-row">
+        <button type="button" class="btn btn-outline" id="loadMoreBtn" hidden>再看 12 首</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="picks-section section" id="picks">
+    <div class="container">
+      <div class="picks-shell">
+        <div class="picks-head">
+          <div>
+            <div class="section-kicker">EDITOR'S PICKS</div>
+            <h2 class="section-title" id="picksTitle">诗词优选 · 398 首精华</h2>
+            <p class="section-desc" id="picksDesc">精品与优秀两个榜单，从 2103 首中反复推敲选出。</p>
+          </div>
+          <div class="pick-tabs" id="pickTabs" role="tablist" aria-label="优选榜单切换">
+            <button type="button" class="pick-tab is-active" data-level="premium" role="tab">精品 <span id="pickCountPremium">185</span></button>
+            <button type="button" class="pick-tab" data-level="excellent" role="tab">优秀 <span id="pickCountExcellent">213</span></button>
+          </div>
+        </div>
+        <div class="picks-grid" id="picksGrid"></div>
+        <div class="picks-footer">
+          <span class="picks-hint" id="picksHint"></span>
+          <div class="picks-actions">
+            <button type="button" class="btn btn-ghost" id="picksMoreBtn">换一批 ↻</button>
+            <button type="button" class="btn btn-secondary" id="picksAllBtn">查看完整优选榜 ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section section" id="services">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">EXPLORE MORE</div>
+          <h2 class="section-title">继续探索冰雪诗词</h2>
+          <p class="section-desc">从诗词优选、诗词总览、视频播放厅、学习中心与 AI 写诗等入口继续探索。</p>
+        </div>
+      </div>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <section class="about-section section" id="about">
+    <div class="container">
+      <div class="about-panel">
+        <div class="about-brand">
+          <img src="assets/seal.svg" alt="冰雪诗词印章" class="about-seal">
+          <div>
+            <div class="section-kicker">ABOUT BINGXUE</div>
+            <h2 class="section-title">一卷诗，四季长</h2>
+          </div>
+        </div>
+        <div class="about-text">
+          <p>冰雪诗词是诗人冰雪的原创诗词数字馆。馆藏诗词 <span id="aboutTotal">2103</span> 首，涵盖五绝、五律、七绝、七律与众多词牌，并收录朗诵、视频与学习内容。</p>
+          <p>在这里，可以从容品读：往日今朝、诗词总览、诗词优选与主题诗词。更多朗诵、视频与学习内容，可通过「诗词探索」进入。</p>
+          <div class="about-links">
+            <button type="button" class="btn btn-primary" id="aboutOriginalBtn">访问原站首页</button>
+            <a class="btn btn-ghost" href="https://bingxue2026.com/" target="_blank" rel="noopener">bingxue2026.com ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo"><img src="assets/seal.svg" alt=""><span>冰雪诗词</span></div>
+      <p>每天一首 · 诗画古今<br>冰雪诗词 · 爷孙诗语</p>
+    </div>
+    <div class="footer-col">
+      <h3>快速浏览</h3>
+      <a href="#today">往日今朝</a>
+      <a href="#library">诗词总览</a>
+      <a href="#picks">诗词优选</a>
+      <a href="#themes">主题诗词</a>
+    </div>
+    <div class="footer-col">
+      <h3>更多入口</h3>
+      <button type="button" data-footer-feature="youxuan">优选完整榜</button>
+      <button type="button" data-footer-feature="poems">全部诗词目录</button>
+      <button type="button" data-footer-feature="player">视频播放厅</button>
+      <button type="button" data-footer-feature="study">学习中心</button>
+    </div>
+    <div class="footer-col">
+      <h3>关于冰雪诗词</h3>
+      <p class="footer-note">冰雪诗词，每天一首，诗画古今。收录原创诗词 <span id="footerTotal">2103</span> 首，涵盖五绝、五律、七绝、七律与众多词牌。</p>
+      <button type="button" class="footer-link-btn" id="footerOriginalBtn">返回原站 ↗</button>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 冰雪诗词 · 每天一首 · 诗画古今</span>
+    <span>bingxue2026.com</span>
+  </div>
+</footer>
+
+
+<nav class="mobile-tabbar" aria-label="手机快捷导航">
+  <a href="#today" class="is-active" aria-label="往日今朝"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>今朝</span></a>
+  <a href="#library" aria-label="诗词总览"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>总览</span></a>
+  <a href="#picks" aria-label="诗词优选"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.6 6.4 20.3l1.1-6.2L3 9.7l6.2-.9L12 3Z"/></svg><span>优选</span></a>
+  <a href="#themes" aria-label="主题诗词"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>主题</span></a>
+  <a href="#services" aria-label="诗词探索"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span>探索</span></a>
+</nav>
+
+<div class="modal-root" id="poemModal" hidden></div>
+<div class="modal-root modal-root-top" id="analysisModal" hidden></div>
+<div class="modal-root modal-root-top" id="shareModal" hidden></div>
+<div class="modal-root modal-root-top" id="aiModal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="player-bar" id="playerBar" hidden>
+  <button type="button" class="player-btn" id="playerPlay" aria-label="播放或暂停">▶</button>
+  <div class="player-info">
+    <div class="player-title" id="playerTitle">朗诵</div>
+    <div class="player-progress-row">
+      <span id="playerCur">0:00</span>
+      <input class="player-progress" id="playerProgress" type="range" min="0" max="100" value="0" aria-label="播放进度">
+      <span id="playerDur">0:00</span>
+    </div>
+  </div>
+  <button type="button" class="player-close" id="playerClose" aria-label="关闭播放器">×</button>
+</div>
+
+<script src="assets/bridge.js"></script>
+<script src="data/library.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
