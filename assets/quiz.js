@@ -6,6 +6,9 @@
   var DATA_SCRIPT = 'data/poemQuiz.js';
   var DECK_KEY = 'bx_poem_quiz_deck_v1';
   var HISTORY_KEY = 'bx_poem_quiz_history_v1';
+  var TTS_BASE = 'https://audio.bingxue2026.com/TTS/';
+  var TTS_FALLBACK_BASE = 'https://pub-1f89bdd823e748d3b468bb1566f0c2a5.r2.dev/TTS/';
+  var TTS_VOICE = 'edge-zh-CN-XiaoxiaoNeural';
 
   var state = {
     raw: null,
@@ -142,9 +145,118 @@
     var any = Array.prototype.slice.call(document.querySelectorAll('.modal-root')).some(function (m) { return m && !m.hidden; });
     document.body.classList.toggle('modal-open', any);
   }
+  function speechClean(t) {
+    return String(t || '')
+      .replace(/[_□]+/g, '，')
+      .replace(/[“”"『』「」《》〈〉（）()\[\]【】]/g, ' ')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n+/g, '。')
+      .trim();
+  }
+  function fnv1a64hex(str) {
+    var bytes = new TextEncoder().encode(String(str));
+    var h = 0xcbf29ce484222325n;
+    var p = 0x100000001b3n;
+    for (var i = 0; i < bytes.length; i++) {
+      h ^= BigInt(bytes[i]);
+      h = (h * p) & 0xffffffffffffffffn;
+    }
+    return h.toString(16).padStart(16, '0');
+  }
+  function ttsUrls(text, lang) {
+    var clean = speechClean(text);
+    var path = lang + '/' + fnv1a64hex(TTS_VOICE + '|' + lang + '|' + clean) + '.mp3';
+    return [TTS_BASE + path, TTS_FALLBACK_BASE + path];
+  }
+  var tts = { token: 0, audio: null, playing: false };
+  function updateSpeakBtn() {
+    var b = document.getElementById('quizSpeakBtn');
+    if (!b) return;
+    b.classList.toggle('is-playing', tts.playing);
+    b.textContent = tts.playing ? '⏹ 停止' : '🔊 读题';
+  }
+  function stopSpeech() {
+    tts.token++;
+    if (tts.audio) {
+      try { tts.audio.onended = tts.audio.onerror = null; tts.audio.pause(); } catch (e) {}
+      tts.audio = null;
+    }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    tts.playing = false;
+    updateSpeakBtn();
+  }
+  function speakText(text) {
+    stopSpeech();
+    var my = tts.token;
+    var clean = speechClean(text);
+    if (!clean) return;
+    var lang = /[\u4e00-\u9fa5]/.test(text) ? 'zh' : 'en';
+    var urls = ttsUrls(text, lang);
+    var idx = 0;
+    tts.playing = true;
+    updateSpeakBtn();
+    function finish() {
+      if (my !== tts.token) return;
+      tts.token++;
+      tts.audio = null;
+      tts.playing = false;
+      updateSpeakBtn();
+    }
+    function fallback() {
+      if (my !== tts.token) return;
+      try {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { finish(); return; }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = lang === 'en' ? 'en-US' : 'zh-CN';
+        u.rate = 0.95;
+        u.onend = finish;
+        u.onerror = finish;
+        window.speechSynthesis.speak(u);
+      } catch (e) { finish(); }
+    }
+    function next() {
+      if (my !== tts.token) return;
+      if (idx >= urls.length) { fallback(); return; }
+      var a = new Audio();
+      tts.audio = a;
+      var done = false;
+      var fail = function () {
+        if (done || my !== tts.token) return;
+        done = true;
+        try { a.onended = a.onerror = null; a.pause(); } catch (e) {}
+        tts.audio = null;
+        next();
+      };
+      a.onended = function () {
+        if (done || my !== tts.token) return;
+        done = true;
+        tts.audio = null;
+        finish();
+      };
+      a.onerror = fail;
+      a.src = urls[idx++];
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(fail);
+      setTimeout(function () { if (!done && my === tts.token && a.readyState < 2) fail(); }, 6000);
+    }
+    next();
+  }
+  function speakAnswer(ok, answer) {
+    try {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(ok ? '回答正确。' : '回答错误。正确答案是：' + answer);
+      u.lang = 'zh-CN';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
   function closeQuiz() {
     var modal = modalEl();
     if (!modal || modal.hidden) return;
+    stopSpeech();
     modal.hidden = true;
     modal.innerHTML = '';
     syncBody();
@@ -197,15 +309,18 @@
 
   function currentQuestion() { return state.round[state.idx]; }
 
-  function renderQuestion() {
+  function renderQuestion(autoSpeak) {
     var q = currentQuestion();
     var modal = modalEl();
     if (!q || !modal) return;
+    stopSpeech();
+    var meta = '<div class="quiz-meta-row"><span class="quiz-tag">' + esc(q.tag) + '</span>' +
+      '<button type="button" class="quiz-tts-btn" id="quizSpeakBtn" data-quiz-speak>🔊 读题</button></div>';
     var body = '';
     if (state.answered) {
       var chosen = state.opts[state.selected];
       var ok = chosen === q.answer;
-      body = '<span class="quiz-tag">' + esc(q.tag) + '</span>' +
+      body = meta +
         '<div class="quiz-prompt">' + esc(q.prompt) + '</div>' +
         '<div class="quiz-options">' + state.opts.map(function (opt, i) {
           var cls = 'quiz-option';
@@ -215,7 +330,7 @@
         }).join('') + '</div>' +
         '<div class="quiz-explain' + (ok ? '' : ' is-bad') + '"><strong>' + (ok ? '回答正确' : '回答错误 · 正确答案：' + esc(q.answer)) + '</strong>' + esc(q.explain) + '</div>';
     } else {
-      body = '<span class="quiz-tag">' + esc(q.tag) + '</span>' +
+      body = meta +
         '<div class="quiz-prompt">' + esc(q.prompt) + '</div>' +
         '<div class="quiz-options">' + state.opts.map(function (opt, i) {
           return '<button type="button" class="quiz-option" data-quiz-opt="' + i + '"><span class="opt-mark">' + String.fromCharCode(65 + i) + '</span><span>' + esc(opt) + '</span></button>';
@@ -230,6 +345,7 @@
       headerHtml() + '<div class="quiz-body" id="quizBody">' + body + '</div>' + foot + '</div>';
     var qb = $('#quizBody');
     if (qb) qb.scrollTop = 0;
+    if (autoSpeak) speakText(q.prompt);
   }
 
   function startRound() {
@@ -241,7 +357,7 @@
     state.selected = -1;
     state.finished = false;
     prepareOptions();
-    renderQuestion();
+    renderQuestion(true);
   }
 
   function prepareOptions() {
@@ -269,7 +385,7 @@
     if (state.idx >= state.round.length - 1) { showResult(); return; }
     state.idx++;
     prepareOptions();
-    renderQuestion();
+    renderQuestion(true);
   }
 
   function getBest() { return storeGet(HISTORY_KEY, null); }
@@ -277,6 +393,7 @@
   function showResult() {
     var modal = modalEl();
     if (!modal) return;
+    stopSpeech();
     state.finished = true;
     var answered = state.answers.length;
     var score = state.score;
@@ -339,8 +456,22 @@
         if (e.target.closest('[data-quiz-close]')) { closeQuiz(); return; }
         if (e.target.closest('[data-quiz-retry]')) { openQuiz(); return; }
         if (e.target.closest('[data-quiz-again]')) { startRound(); return; }
+        if (e.target.closest('#quizSpeakBtn')) {
+          var curQ = currentQuestion();
+          if (!curQ) return;
+          if (tts.playing) stopSpeech(); else speakText(curQ.prompt);
+          return;
+        }
         var opt = e.target.closest('[data-quiz-opt]');
-        if (opt) { chooseOption(Number(opt.getAttribute('data-quiz-opt'))); renderQuestion(); return; }
+        if (opt) {
+          chooseOption(Number(opt.getAttribute('data-quiz-opt')));
+          renderQuestion();
+          var answeredQ = currentQuestion();
+          if (answeredQ && state.answered && state.selected >= 0) {
+            speakAnswer(state.opts[state.selected] === answeredQ.answer, answeredQ.answer);
+          }
+          return;
+        }
         if (e.target.closest('#quizNextBtn')) { nextQuestion(); }
       });
     }

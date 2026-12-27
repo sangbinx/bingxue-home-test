@@ -123,3 +123,26 @@
 - 图片问题定位与修复：audio.bingxue2026.com 开启防盗链后，本地 8770 Referer 请求返回 403 text/plain，被浏览器判为 net::ERR_BLOCKED_BY_ORB；已在 assets/talk.js 为交流区图片与语音加 referrerpolicy="no-referrer" 与公共域 r2.dev 回退（error 时自动切换一次），复测测试图 naturalWidth=800、点击九宫格正常。
 - 语音录制闭环：用带虚拟麦克风的 headless Edge 9224 实测录制 3 秒（42 KB webm）→ 上传 R2 → 提交新帖成功，语音地址为 audio.bingxue2026.com/talk/audio/...；录制、停止、试听、发布全流程无脚本错误。
 - 测试数据清理：D1 poem_talk_test 的 posts/comments/likes/favorites/reports/users/rates 全部删除并确认 0 行，R2 poem-audio-cache 的 talk/ 前缀 4 个测试对象已删除并确认列表为空；测试后不再创建留言。
+
+## 第六轮（2026-12-27）：手机导航按钮、首屏精简、交流区精简与读题语音
+
+### 首页
+- 手机顶部导航五项（诗词总览 / 诗词优选 / 主题诗词 / 诗词探索 / 挑战古诗词）改为浅色描边圆角药丸按钮，与右侧「诗词交流」「原站入口」标识一致；390px 宽度下仍保持同一行，无横向溢出。
+- 手机首屏按钮区：「听朗诵 / 赏解析」各占半行；下一行「复制全文 / 收藏」收窄，将「下一首 →」放在收藏右侧同一行。
+- 删除首屏下方「每天一首 · 诗画古今 · 第N首」和右侧诗词卡片下方「每日一诗 · 第N首」；分享卡片上的日期行同步去掉「第N首」。
+
+### 诗词交流区
+- 发帖区精简：保留昵称（必填）+ 正文输入 + 图片/语音/发布；隐藏标题输入框、上方话题按钮、「先发后审 · 昵称即可发言」提示语以及下方话题筛选行，保留范围（全部诗友/诗词留言/自由交流）与排序（最新/热门/精选）。
+- 录音停止后音频行增加「发送语音」按钮；仅录制语音、不填正文也可发布（正文自动填为「语音留言」）。
+
+### 挑战古诗词读题语音
+- assets/quiz.js 接入学习中心预生成朗读语音：沿用 speechClean 与 FNV-1a64 哈希规则（音色 edge-zh-CN-XiaoxiaoNeural），先请求 https://audio.bingxue2026.com/TTS/zh/<hash>.mp3，失败回退 https://pub-1f89bdd823e748d3b468bb1566f0c2a5.r2.dev/TTS/zh/<hash>.mp3，再失败回退浏览器 speechSynthesis。
+- 题面新增「🔊 读题」按钮（播放中显示「⏹ 停止」可重读/停止）；每道新题自动读题，选择答案后不重复读题，改用本地语音播报「回答正确 / 正确答案是…」；关闭弹窗、查看成绩或切换题目时停止旧朗读。
+
+### 第六轮验证（2026-12-27）
+- 测试脚本：视频制作/_cache/_test_home_round6.mjs（Edge 9222 + 本地 8770，桌面 1280×900 / 手机 390×844 dsf2）。
+- 桌面：heroNote/art-caption/slipNum 均不存在；交流区标题输入框、话题区、提示语、话题筛选 DOM 均为 0，范围/排序各 3 项保留；模拟录音停止后出现「发送语音」，仅语音提交 payload 为 content=语音留言、tags=[]、带 audio_url（fetch 被本地 stub，不产生线上数据）。
+- 手机：五项导航药丸均 999px 圆角、26px 高、14% 透明白底、390 宽溢出 0；「听朗诵/赏解析」各 177px 一行，「复制全文 78px / 收藏 69px / 下一首 199px」同一行且下一首在收藏右侧；无横向溢出。
+- 挑战古诗词：自动读题生成的 URL 与学习中心哈希算法一致（示例「床前明月光」的下一句 → https://audio.bingxue2026.com/TTS/zh/70a80c97a43662f2.mp3），读题中按钮显示「⏹ 停止」；答题后下一题自动切换新语音 URL；控制台无项目错误。
+- 截图：视频制作/_cache/home_r6_desktop.png、home_r6_mobile_top.png、home_r6_mobile_actions.png、home_r6_talk_desktop.png、home_r6_talk_voice.png、home_r6_mobile_talk.png、home_r6_quiz.png、home_r6_quiz2.png。
+- 备份：视频制作/_cache/首页改造测试版_备份_第六轮_20261227/。

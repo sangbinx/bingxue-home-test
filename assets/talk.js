@@ -162,16 +162,13 @@
             '<section class="talk-composer">' +
               '<div class="talk-compose-context" id="talkComposeContext" hidden></div>' +
               '<div class="talk-composer-top">' +
-                '<input class="talk-input talk-nick" id="talkNick" maxlength="20" placeholder="你的昵称（先填昵称即可留言）" value="' + nick + '">' +
-                '<input class="talk-input talk-title-input" id="talkTitle" maxlength="80" placeholder="标题（可选）">' +
+                '<input class="talk-input talk-nick" id="talkNick" maxlength="20" placeholder="你的昵称（必填）" value="' + nick + '">' +
               '</div>' +
-              '<textarea class="talk-textarea" id="talkContent" maxlength="2000" placeholder="写下你的读诗感悟、诗友留言，或分享配图与朗诵…"></textarea>' +
-              '<div class="talk-compose-tags" id="talkComposeTags"></div>' +
+              '<textarea class="talk-textarea" id="talkContent" maxlength="2000" placeholder="写下你的读诗感悟或留言；也可以直接录音发送语音…"></textarea>' +
               '<div class="talk-previews" id="talkPreviews" hidden></div>' +
               '<div class="talk-compose-actions">' +
                 '<label class="talk-file-btn">🖼 图片<input type="file" id="talkImageInput" accept="image/*" multiple hidden></label>' +
                 '<button type="button" class="talk-rec-btn" id="talkRecBtn">🎤 语音</button>' +
-                '<span class="talk-compose-hint" id="talkComposeHint">先发后审 · 昵称即可发言</span>' +
                 '<button type="button" class="talk-primary" id="talkSubmit">发布</button>' +
               '</div>' +
               '<div class="talk-audio-row" id="talkAudioRow" hidden></div>' +
@@ -188,7 +185,6 @@
                 '<button type="button" class="talk-tab" data-talk-sort="featured">精选</button>' +
               '</div>' +
             '</div>' +
-            '<div class="talk-filter-tags" id="talkFilterTags"></div>' +
             '<div class="talk-feed" id="talkFeed"></div>' +
             '<div class="talk-more-wrap"><button type="button" class="talk-more-btn" id="talkMoreBtn" hidden>加载更多</button></div>' +
           '</div>' +
@@ -278,6 +274,7 @@
       row.hidden = false;
       row.innerHTML = '<audio controls src="' + esc(state.pending.audioUrl) + '"></audio>' +
         '<span class="talk-audio-meta">语音 ' + formatSec(state.pending.audioSec) + ' · ' + Math.max(1, Math.round(state.pending.audioBlob.size / 1024)) + ' KB</span>' +
+        '<button type="button" class="talk-primary talk-send-audio" id="talkVoiceSend">发送语音</button>' +
         '<button type="button" class="talk-mini-btn" id="talkAudioDelete">删除</button>';
     } else {
       row.hidden = true;
@@ -806,19 +803,22 @@
 
   function submitPost() {
     var nickEl = document.getElementById('talkNick');
-    var titleEl = document.getElementById('talkTitle');
     var contentEl = document.getElementById('talkContent');
     var nickname = (nickEl && nickEl.value || '').trim();
-    var title = (titleEl && titleEl.value || '').trim();
+    var title = '';
     var content = (contentEl && contentEl.value || '').trim();
     if (!nickname) { toast('请先填写昵称'); if (nickEl) nickEl.focus(); return; }
     if (nickname.length > 20) nickname = nickname.slice(0, 20);
-    if (!content) { toast('请写下内容再发布'); if (contentEl) contentEl.focus(); return; }
+    var hasAudio = !!state.pending.audioBlob;
+    if (!content && !hasAudio) { toast('请写下内容或录制语音再发布'); if (contentEl) contentEl.focus(); return; }
+    if (!content && hasAudio) content = '语音留言';
     saveNick(nickname);
     var btn = document.getElementById('talkSubmit');
+    var voiceBtn = document.getElementById('talkVoiceSend');
     if (!btn || btn.disabled) return;
     btn.disabled = true;
     btn.textContent = '上传中…';
+    if (voiceBtn) { voiceBtn.disabled = true; voiceBtn.textContent = '上传中…'; }
     var images = [];
     var audioUrl = '';
     var chain = Promise.resolve();
@@ -862,10 +862,10 @@
     }).then(function (res) {
       btn.disabled = false;
       btn.textContent = '发布';
+      if (voiceBtn) { voiceBtn.disabled = false; voiceBtn.textContent = '发送语音'; }
       if (!res.ok) { toast(res.error || '发布失败'); return; }
       toast(res.message || (res.status === 'pending' ? '已提交，审核后展示' : '已发布'));
       if (contentEl) contentEl.value = '';
-      if (titleEl) titleEl.value = '';
       clearPendingUploads();
       state.pending.tags = [];
       renderComposeTags();
@@ -875,6 +875,7 @@
     }).catch(function (err) {
       btn.disabled = false;
       btn.textContent = '发布';
+      if (voiceBtn) { voiceBtn.disabled = false; voiceBtn.textContent = '发送语音'; }
       toast(err && err.message ? err.message : '发布失败');
     });
   }
@@ -1043,6 +1044,7 @@
       return;
     }
     if (t.closest('#talkRecBtn') || t.closest('#talkRecStopBtn')) { toggleRecording(); return; }
+    if (t.closest('#talkVoiceSend')) { submitPost(); return; }
     if (t.closest('#talkAudioDelete')) {
       if (state.pending.audioUrl) { try { URL.revokeObjectURL(state.pending.audioUrl); } catch (e) {} }
       state.pending.audioBlob = null; state.pending.audioUrl = ''; state.pending.audioName = ''; state.pending.audioSec = 0;

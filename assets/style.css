@@ -457,10 +457,10 @@ button { -webkit-tap-highlight-color: transparent; }
   :root { --header-h: 64px; }
   .container { width: min(100% - 28px, var(--container)); }
   .header-inner { gap: 4px 8px; padding: 7px 0; }
-  .main-nav { flex: 0 0 100%; justify-content: space-between; gap: 0; }
+  .main-nav { order: 3; flex: 0 0 100%; justify-content: center; flex-wrap: wrap; gap: 5px 4px; }
   .brand { flex: 1 1 auto; min-width: 0; }
-  .main-nav { order: 3; flex: 0 0 100%; justify-content: space-between; gap: 0; }
-  .nav-link { padding: 4px 1px; font-size: 12.5px; }
+  .nav-link { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; font-size: 11.5px; font-weight: 600; line-height: 1.2; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+  .nav-link:hover { background: rgba(255, 255, 255, 0.26); color: #ffffff; }
   .header-actions { order: 2; flex: 0 0 auto; margin-left: auto; justify-content: flex-end; gap: 6px; }
   .brand-text strong { font-size: 19px; }
   .brand-text small { font-size: 9px; }
@@ -470,9 +470,11 @@ button { -webkit-tap-highlight-color: transparent; }
   .hero { padding: 32px 0 34px; }
   .hero-title { font-size: clamp(30px, 8vw, 42px); }
   .hero-poem { font-size: 19px; line-height: 1.9; padding-left: 14px; }
-  .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .hero-actions .btn, .hero-actions .btn-text { width: 100%; justify-content: center; }
-  .hero-actions #heroNext { grid-column: 1 / -1; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .hero-actions .btn, .hero-actions .btn-text { width: auto; justify-content: center; }
+  .hero-actions #heroPlay, .hero-actions #heroAnalyze { flex: 1 1 calc(50% - 4px); }
+  .hero-actions #heroCopy, .hero-actions #heroFav { flex: 0 0 auto; padding: 10px 12px; font-size: 13px; }
+  .hero-actions #heroNext { flex: 1 1 90px; padding: 10px 12px; font-size: 13px; }
   .hero-art { margin-top: 6px; }
   .poem-slip { width: min(100%, 340px); min-height: 440px; padding: 22px 22px 20px; transform: rotate(-1deg); }
   .slip-content { min-height: 400px; }
@@ -536,7 +538,7 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 380px) {
   .theme-name { font-size: 14.5px; }
   .hero-actions { gap: 8px; }
-  .nav-link { font-size: 11.5px; padding: 4px 0; }
+  .nav-link { font-size: 11px; padding: 4px 7px; }
 }
 
 /* Poem challenge quiz */
@@ -552,6 +554,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .quiz-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green-mid), var(--blue)); transition: width 0.25s ease; }
 .quiz-body { padding: 20px 26px 22px; overflow-y: auto; }
 .quiz-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--blue-pale); color: var(--blue-deep); font-size: 12px; font-weight: 700; }
+.quiz-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quiz-tts-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border: 1px solid #c9dcf7; border-radius: 999px; background: #ffffff; color: var(--blue-deep); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.quiz-tts-btn:hover { background: var(--blue-pale); }
+.quiz-tts-btn.is-playing { border-color: var(--green-mid); background: var(--green-pale); color: var(--green-deep); }
 .quiz-prompt { margin: 14px 0 18px; font-family: var(--serif); font-size: 22px; line-height: 1.65; color: var(--ink); }
 .quiz-options { display: flex; flex-direction: column; gap: 10px; }
 .quiz-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 16px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: #ffffff; color: var(--ink); font-size: 16px; line-height: 1.5; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease; }
@@ -624,7 +630,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .talk-input { height: 38px; padding: 0 12px; min-width: 0; }
 .talk-textarea { display: block; width: 100%; min-height: 92px; padding: 10px 12px; margin-top: 8px; resize: vertical; line-height: 1.75; }
 .talk-input:focus, .talk-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 201, 0.12); }
-.talk-nick { flex: 0 0 190px; }
+.talk-nick { flex: 1 1 100%; }
 .talk-title-input { flex: 1 1 200px; }
 .talk-compose-tags, .talk-filter-tags, .talk-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .talk-tag-chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff; color: var(--ink-soft); font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
@@ -641,6 +647,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .talk-compose-hint { margin-right: auto; font-size: 11.5px; color: var(--ink-faint); }
 .talk-primary { height: 36px; padding: 0 18px; border: none; border-radius: 999px; background: linear-gradient(135deg, var(--green-mid), var(--green-deep)); color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 14px rgba(30, 126, 52, 0.22); white-space: nowrap; }
 .talk-primary:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
+.talk-send-audio { height: 32px; padding: 0 14px; margin-left: auto; }
 .talk-audio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 12px; background: #f7fbff; font-size: 12px; color: var(--ink-soft); }
 .talk-audio-row audio, .talk-card-audio audio { height: 34px; max-width: 100%; }
 .talk-rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); animation: talkPulse 1s infinite; }

@@ -263,13 +263,11 @@
     $('#slipTitle').textContent = p.title;
     $('#slipLines').textContent = bodyText;
     $('#slipDate').textContent = p.date;
-    $('#slipNum').textContent = p.poem_id;
     var slip = $('#heroSlip');
     var lines = bodyText.split('\n');
     var chars = bodyText.replace(/\s/g, '').length;
     slip.classList.toggle('is-long', lines.length > 10 || chars > 180);
     slip.classList.toggle('is-xlong', lines.length > 18 || chars > 300);
-    $('#heroNote').textContent = '每天一首 · 诗画古今　·　第 ' + p.poem_id + ' 首';
     var fav = state.favorites.has(p.poem_id);
     var favBtn = $('#heroFav');
     favBtn.classList.toggle('is-fav', fav);
@@ -911,7 +909,7 @@
         ctx.fillText(title, W / 2, 250);
         ctx.font = '500 30px "Microsoft YaHei","PingFang SC",sans-serif';
         ctx.fillStyle = '#5a655d';
-        ctx.fillText(p.date + '  ·  第 ' + p.poem_id + ' 首', W / 2, 318);
+        ctx.fillText(p.date, W / 2, 318);
 
         var rawLines = cleanText(p.body).split('\n');
         var maxW = W - 230;
