@@ -23,7 +23,6 @@
       </span>
     </a>
     <nav class="main-nav" aria-label="主导航">
-      <a class="nav-link" href="#today">往日今朝</a>
       <a class="nav-link" href="#library">诗词总览</a>
       <a class="nav-link" href="#picks">诗词优选</a>
       <a class="nav-link" href="#themes">主题诗词</a>
@@ -31,6 +30,7 @@
       <a class="nav-link" href="#challenge" id="navChallenge">挑战古诗词</a>
     </nav>
     <div class="header-actions">
+      <button type="button" class="pill-btn talk-link" id="headerTalkBtn" title="进入诗词交流区">诗词交流</button>
       <button type="button" class="pill-btn original-link" id="headerOriginalBtn" title="打开冰雪诗词原站">原站入口</button>
     </div>
   </div>
@@ -40,13 +40,11 @@
   <section class="hero" id="today">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span>BINGXUE POETRY · 往日今朝</div>
         <div class="hero-meta-row">
           <span class="date-chip" id="todayDate">正在翻开今日诗页…</span>
           <span class="soft-chip" id="todayCount">往日今朝</span>
         </div>
         <div class="hero-poem-head">
-          <span class="genre-badge" id="heroGenre">诗</span>
           <h1 class="hero-title" id="heroTitle">冰雪诗词</h1>
           <p class="hero-byline" id="heroByline">文 / 冰雪</p>
         </div>
@@ -215,7 +213,7 @@
         <div>
           <div class="section-kicker">EXPLORE MORE</div>
           <h2 class="section-title">继续探索冰雪诗词</h2>
-          <p class="section-desc">从诗词优选、诗词总览、视频播放厅、学习中心与 AI 写诗等入口继续探索。</p>
+          <p class="section-desc">从诗词优选、诗词总览、诗词交流区、视频播放厅、学习中心与 AI 写诗等入口继续探索。</p>
         </div>
       </div>
       <div class="services-grid" id="servicesGrid"></div>
@@ -264,6 +262,7 @@
       <button type="button" data-footer-feature="poems">全部诗词目录</button>
       <button type="button" data-footer-feature="player">视频播放厅</button>
       <button type="button" data-footer-feature="study">学习中心</button>
+      <button type="button" data-footer-feature="talk">诗词交流区</button>
     </div>
     <div class="footer-col">
       <h3>关于冰雪诗词</h3>
@@ -291,6 +290,7 @@
 <div class="modal-root modal-root-top" id="shareModal" hidden></div>
 <div class="modal-root modal-root-top" id="aiModal" hidden></div>
 <div class="modal-root quiz-root" id="quizModal" hidden></div>
+<div class="modal-root modal-root-top" id="talkModal" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="player-bar" id="playerBar" hidden>
@@ -310,5 +310,6 @@
 <script src="data/library.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/quiz.js"></script>
+<script src="assets/talk.js"></script>
 </body>
 </html>

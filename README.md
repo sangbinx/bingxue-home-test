@@ -94,3 +94,32 @@
 - 日常更新：改完本目录文件后，在本目录执行 git add -A、git commit -m "..."、git push origin main，Cloudflare Workers Builds 会自动重新部署。
 - 测试期禁止搜索引擎收录：robots.txt 与 _headers 的 X-Robots-Tag: noindex, nofollow；资源与数据 Cache-Control: no-cache, must-revalidate，手机刷新即可看到新版。
 - 主站 bingxue2026.com 与主脚本在测试期不改动；计划 2027-01-01 用户验收后再合并。
+
+## 第五轮（2026-12-27）：诗词交流区（方案二）与首页四项精简
+
+### 首页精简
+- 顶部导航取消「往日今朝」（打开首页即进入往日今朝；桌面导航保留 诗词总览 / 诗词优选 / 主题诗词 / 诗词探索 / 挑战古诗词）；顶部右侧新增「诗词交流」入口按钮，保留「原站入口」。
+- 删除首屏「BINGXUE POETRY · 往日今朝」整行。
+- 手机端日期改点号显示（如 2026.12.27 · 星期日），桌面端保留原中文日期。
+- 取消每首诗词上方体裁小标题（首屏、诗库/优选卡片、详情弹窗与赏解析弹窗同步去掉）；诗库筛选用的体裁按钮与词牌筛选保留。
+- 「继续探索」6 卡中的原站首页卡替换为「诗词交流区」（原站入口仍保留在顶部与页脚）。
+
+### 诗词交流区（独立 Worker + D1 + R2）
+- 后端目录：talkworker/（src/index.js、schema.sql、wrangler.toml）；Worker 名 bingxue-talk-api，自定义域 https://talk-api.bingxue2026.com/。
+- D1 测试库：poem_talk_test（id 5bf0ff1c-8bfd-490e-ab72-23ff02749305），表 posts / comments / likes / favorites / reports / users / rates。
+- R2：复用 poem-audio-cache 桶的 talk/ 前缀（talk/image/YYYY/MM/、talk/audio/YYYY/MM/），访问域名 https://audio.bingxue2026.com。
+- 前端模块：assets/talk.js（IIFE，window.BXTalk.open/close）；服务器基址默认 https://talk-api.bingxue2026.com（可用 window.BX_TALK_API_BASE 覆盖）。
+- 用户身份：昵称即可（访客标识 localStorage bx_talk_client_id_v1）；审核：先发后审，含链接/敏感词自动转待审；图片最多 9 张（客户端压缩 1400px JPEG），语音录制最长 180 秒，图片与语音一期同时上线。
+- 入口：顶部「诗词交流」按钮、探索区「诗词交流区」卡、页脚「诗词交流区」、诗词详情「留言交流」按钮（自动关联该诗号并预填关联）。
+- 功能：交流区/留言板切换；最新/热门/精选排序；话题筛选（每日一诗/同题诗/格律探讨/朗诵配图/诗友问答/随心聊）；发帖（标题、正文、图片、语音、关联诗词）、评论、点赞、收藏、举报、九宫格看图；管理后台（口令登录，帖子审核通过/隐藏/删除/置顶/加精/管理员回复，评论审核，举报处理，用户禁言）。管理口令保存在 Worker Secret，不写入仓库、README 或前端文件。
+- API：GET /api/health；GET|POST /api/posts；GET|POST /api/posts/:id/comments；POST /api/posts/:id/like；POST /api/posts/:id/favorite；POST /api/comments/:id/like；POST /api/reports；POST /api/upload；管理接口 GET /api/admin/data、POST /api/admin/action、POST /api/admin/reply（需 X-Admin-Token）。
+- 部署：talkworker/ 下用 wrangler（账户 ID 06a6c984e40a23f9b5ab5dada763654b，token 读用户环境变量 D1_API_TOKEN）执行 d1 execute schema.sql --remote、deploy、secret put ADMIN_TOKEN；主站测试站静态发布仍由根目录 wrangler.toml 自动构建，.assetsignore 已排除 talkworker/。
+- 备份：视频制作/_cache/首页改造测试版_备份_第五轮_20261227/。
+- 主站 bingxue2026.com、诗词馆、诗词网站.py 与 冰雪诗词_规范格式.txt 均未改动。
+
+### 第五轮验证与测试数据清理（2026-12-27）
+- 桌面 1280×900 与手机 390×844（dsf 2）实测通过：顶部无「往日今朝」、右侧「诗词交流」+「原站入口」保留、首屏无 BINGXUE POETRY 行、手机日期点号显示、诗词体裁小标题已移除、探索区 6 卡为诗词优选/诗词目录/视频播放厅/诗词交流区/学习中心/AI写诗；诗词详情「留言交流」可带入诗号。
+- 交流区功能闭环：发帖（纯文字/带图）、评论、点赞、收藏、举报、九宫格看图、管理后台与举报处理均验证通过；管理接口 hide/approve 评论、resolve 举报、ban/unban 用户全部通过（禁言时发帖返回 403）。
+- 图片问题定位与修复：audio.bingxue2026.com 开启防盗链后，本地 8770 Referer 请求返回 403 text/plain，被浏览器判为 net::ERR_BLOCKED_BY_ORB；已在 assets/talk.js 为交流区图片与语音加 referrerpolicy="no-referrer" 与公共域 r2.dev 回退（error 时自动切换一次），复测测试图 naturalWidth=800、点击九宫格正常。
+- 语音录制闭环：用带虚拟麦克风的 headless Edge 9224 实测录制 3 秒（42 KB webm）→ 上传 R2 → 提交新帖成功，语音地址为 audio.bingxue2026.com/talk/audio/...；录制、停止、试听、发布全流程无脚本错误。
+- 测试数据清理：D1 poem_talk_test 的 posts/comments/likes/favorites/reports/users/rates 全部删除并确认 0 行，R2 poem-audio-cache 的 talk/ 前缀 4 个测试对象已删除并确认列表为空；测试后不再创建留言。

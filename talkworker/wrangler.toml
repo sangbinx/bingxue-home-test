@@ -1,0 +1,19 @@
+name = "bingxue-talk-api"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "poem_talk_test"
+database_id = "5bf0ff1c-8bfd-490e-ab72-23ff02749305"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "poem-audio-cache"
+
+[vars]
+PUBLIC_MEDIA_BASE = "https://audio.bingxue2026.com"
+
+[[routes]]
+pattern = "talk-api.bingxue2026.com"
+custom_domain = true

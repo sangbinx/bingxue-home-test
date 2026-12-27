@@ -4,3 +4,5 @@ wrangler.toml
 .git
 .gitignore
 启动测试版.bat
+talkworker/
+.admin-token

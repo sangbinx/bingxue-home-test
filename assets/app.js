@@ -36,6 +36,7 @@
     player: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg>',
     study: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11.5V16c2.8 2 7.2 2 10 0v-4.5"/></svg>',
     home: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7A2.5 2.5 0 0 1 17.5 15H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 12.5v-7Z"/></svg>',
     edit: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
     ai: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>'
   };
@@ -44,7 +45,7 @@
     { key: 'poems', title: '诗词目录', desc: '', icon: 'book' },
     { key: 'player', title: '视频播放厅', desc: '爷孙诗语 · 爷孙健身', icon: 'player', videoLinks: true },
     { key: 'study', title: '学习中心', desc: '语文 · 英语 · 天文 · 地理闯关', icon: 'study' },
-    { key: 'home', title: '原站首页', desc: '完整原站功能与检索留存', icon: 'home' },
+    { key: 'talk', title: '诗词交流区', desc: '留言互动 · 分享读诗 · 朗诵配图', icon: 'chat' },
     { key: 'ai', title: 'AI写诗', desc: '输入关键词，现场生成一首诗词', icon: 'ai' }
   ];
 
@@ -158,6 +159,11 @@
     return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · 星期' + week[d.getDay()];
   }
 
+  function formatDotDate(d) {
+    var week = ['日', '一', '二', '三', '四', '五', '六'];
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' · 星期' + week[d.getDay()];
+  }
+
   function toast(msg) {
     var el = $('#toast');
     if (!el) return;
@@ -245,11 +251,11 @@
   function renderHero() {
     var p = currentHero();
     if (!p) return;
-    $('#todayDate').textContent = formatCnDate(new Date());
+    var now = new Date();
+    $('#todayDate').innerHTML = '<span class="date-desktop">' + formatCnDate(now) + '</span><span class="date-mobile">' + formatDotDate(now) + '</span>';
     var count = $('#todayCount');
     if (state.todayList.length > 1) count.textContent = '往日今朝 · ' + (state.todayIndex + 1) + ' / ' + state.todayList.length;
     else count.textContent = '往日今朝';
-    $('#heroGenre').textContent = p.genre;
     $('#heroTitle').textContent = p.title;
     $('#heroByline').textContent = '文 / 冰雪　·　创作于 ' + p.date;
     var bodyText = cleanText(p.body);
@@ -429,7 +435,7 @@
       return '<button type="button" class="pick-card is-' + state.pickLevel + ' pick-tint-' + (idx % 3) + '" data-pid="' + p.poem_id + '">' +
         '<div class="pick-top"><span class="pick-rank">NO. ' + pad2(rank) + '</span><span class="pick-badge">' + label + '</span></div>' +
         '<div class="pick-title">' + escapeHtml(p.title) + '</div>' +
-        '<div class="pick-meta">' + escapeHtml(p.genre) + ' · ' + escapeHtml(p.date) + ' · 第 ' + p.poem_id + ' 首</div>' +
+        '<div class="pick-meta">' + escapeHtml(p.date) + ' · 第 ' + p.poem_id + ' 首</div>' +
         '<p class="pick-excerpt">' + escapeHtml(lines) + '</p>' +
         '<span class="pick-foot"><span>品读</span><span class="read-link">→</span></span>' +
         '</button>';
@@ -442,7 +448,7 @@
     var lines = cleanText(p.body).split('\n').filter(function (x) { return x.trim(); }).slice(0, 3).join('\n');
     var st = genreStyle(p);
     return '<article class="poem-card" data-pid="' + p.poem_id + '" tabindex="0" style="--accent:' + st.accent + ';--card-tint:' + st.tint + ';--card-soft:' + st.soft + '" aria-label="品读' + escapeHtml(p.title) + '">' +
-      '<div class="card-top"><span class="genre-tag">' + escapeHtml(p.genre) + '</span><span class="card-date">' + escapeHtml(p.date) + '</span>' +
+      '<div class="card-top"><span class="card-date">' + escapeHtml(p.date) + '</span>' +
       '<button type="button" class="fav-btn' + (fav ? ' is-active' : '') + '" data-fav="' + p.poem_id + '" aria-label="' + (fav ? '取消收藏' : '收藏') + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '♥' : '♡') + '</button></div>' +
       '<h3 class="card-title">' + escapeHtml(p.title) + '</h3>' +
       '<p class="card-excerpt">' + escapeHtml(lines) + '</p>' +
@@ -601,7 +607,7 @@
   }
 
   function anyModalOpen() {
-    return ['#poemModal', '#analysisModal', '#shareModal', '#aiModal'].some(function (sel) {
+    return ['#poemModal', '#analysisModal', '#shareModal', '#aiModal', '#talkModal'].some(function (sel) {
       var m = $(sel);
       return m && !m.hidden;
     });
@@ -660,7 +666,7 @@
       '<div class="poem-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
         '<button type="button" class="modal-close" data-close aria-label="关闭">✕</button>' +
         '<div class="modal-scroll">' +
-          '<div class="modal-kicker">第 ' + p.poem_id + ' 首 · ' + escapeHtml(p.genre) + '</div>' +
+          '<div class="modal-kicker">第 ' + p.poem_id + ' 首</div>' +
           '<h2 class="modal-title" id="modalTitle">' + escapeHtml(p.title) + '</h2>' +
           '<p class="modal-byline">文 / 冰雪　·　创作于 ' + escapeHtml(p.date) + '</p>' +
           '<div class="modal-divider">❖</div>' +
@@ -671,6 +677,7 @@
             '<button type="button" class="btn btn-ghost" data-modal-action="copy">复制全文</button>' +
             '<button type="button" class="btn btn-secondary' + (fav ? ' is-fav' : '') + '" data-fav="' + p.poem_id + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
             '<button type="button" class="btn btn-share" data-modal-action="share">分享卡片</button>' +
+            '<button type="button" class="btn btn-ghost" data-modal-action="talk">💬 留言交流</button>' +
           '</div>' +
           '<div class="modal-nav">' +
             '<button type="button" class="modal-nav-btn" data-modal-nav="-1"' + (state.modalList.length < 2 ? ' disabled' : '') + '>← 上一首</button>' +
@@ -694,7 +701,7 @@
       '<div class="poem-modal analysis-modal" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">' +
         '<button type="button" class="modal-close" data-close-analysis aria-label="关闭">✕</button>' +
         '<div class="modal-scroll">' +
-          '<div class="modal-kicker">第 ' + p.poem_id + ' 首 · ' + escapeHtml(p.genre) + '</div>' +
+          '<div class="modal-kicker">第 ' + p.poem_id + ' 首</div>' +
           '<h2 class="modal-title" id="analysisTitle">' + escapeHtml(p.title) + '</h2>' +
           '<p class="modal-byline">文 / 冰雪　·　创作于 ' + escapeHtml(p.date) + '</p>' +
           '<div class="modal-divider">❖</div>' +
@@ -1098,6 +1105,7 @@
   }
 
   function openFeature(key) {
+    if (key === 'talk') { if (window.BXTalk) window.BXTalk.open(); return; }
     if (key === 'ai') { openAiModal(); return; }
     if (key === 'player-videos') { openVideoFeature('videos'); return; }
     if (key === 'player-fitness') { openVideoFeature('fitness'); return; }
@@ -1313,6 +1321,7 @@
         if (state.theme || state.scope !== 'all' || state.genre !== 'all' || state.query || state.tune) resetFilters();
       });
     });
+    $('#headerTalkBtn').addEventListener('click', function () { openFeature('talk'); });
     $('#headerOriginalBtn').addEventListener('click', function () { openFeature('home'); });
     $('#aboutOriginalBtn').addEventListener('click', function () { openFeature('home'); });
     $('#footerOriginalBtn').addEventListener('click', function () { openFeature('home'); });
@@ -1493,6 +1502,7 @@
       else if (act === 'analyze') openAnalysisModal(p);
       else if (act === 'share') openShareModal(p);
       else if (act === 'copy') copyText(poemFullText(p), '已复制全文');
+      else if (act === 'talk') { if (window.BXTalk) window.BXTalk.open({ poemId: p.poem_id, poemTitle: p.title }); }
     });
 
     $('#analysisModal').addEventListener('click', function (e) {
@@ -1525,6 +1535,8 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        var talkModal = $('#talkModal');
+        if (talkModal && !talkModal.hidden) return;
         var shareModal = $('#shareModal');
         var analysisModal = $('#analysisModal');
         var aiModal = $('#aiModal');
