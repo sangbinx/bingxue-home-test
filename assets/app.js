@@ -62,6 +62,7 @@
     scope: 'all',
     genre: 'all',
     theme: null,
+    tune: null,
     query: '',
     sort: 'date-desc',
     visible: PAGE_SIZE,
@@ -302,6 +303,62 @@
     }).join('');
   }
 
+  function tuneCatalog() {
+    var counts = {};
+    state.effective.forEach(function (p) {
+      if (p.genreGroup !== '词牌') return;
+      var t = String(p.genre || '').trim();
+      if (!t) return;
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    var all = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    return { counts: counts, all: all, top: all.slice(0, 21), rest: all.slice(21) };
+  }
+
+  function renderTuneFilter() {
+    var box = $('#tuneFilter');
+    var chips = $('#tuneChips');
+    var sel = $('#tuneSelect');
+    if (!box || !chips || !sel) return;
+    var on = state.genre === '词牌';
+    box.hidden = !on;
+    if (!on) return;
+    var cat = tuneCatalog();
+    if (state.tune && !cat.counts[state.tune]) state.tune = null;
+    chips.innerHTML = '<button type="button" class="chip tune-chip' + (!state.tune ? ' is-active' : '') + '" data-tune="">全部词牌</button>' +
+      cat.top.map(function (t) {
+        return '<button type="button" class="chip tune-chip' + (state.tune === t ? ' is-active' : '') + '" data-tune="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+      }).join('');
+    sel.innerHTML = '<option value="">其他词牌（' + cat.rest.length + '）</option>' +
+      cat.rest.map(function (t) {
+        return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
+      }).join('');
+    var selectedFromRest = !!(state.tune && cat.rest.indexOf(state.tune) >= 0);
+    sel.value = selectedFromRest ? state.tune : '';
+    sel.classList.toggle('is-active', selectedFromRest);
+  }
+
+  function renderLibraryHead() {
+    var head = $('#libraryHead');
+    var themeHead = $('#themeFilterHead');
+    if (!head || !themeHead) return;
+    if (state.theme) {
+      var total = 0;
+      state.effective.forEach(function (p) {
+        if (Array.isArray(p.themes) && p.themes.indexOf(state.theme) >= 0) total++;
+      });
+      var nameEl = $('#themeFilterName');
+      var countEl = $('#themeFilterCount');
+      if (nameEl) nameEl.textContent = '「' + state.theme + '」';
+      if (countEl) countEl.textContent = total;
+      head.hidden = true;
+      themeHead.hidden = false;
+    } else {
+      head.hidden = false;
+      themeHead.hidden = true;
+    }
+  }
+
   function updateCounts() {
     var total = state.effective.length;
     var ranked = state.rankedSet.size;
@@ -399,6 +456,7 @@
       if (state.scope === 'excellent' && !state.excellentSet.has(p.poem_id)) return false;
       if (state.scope === 'favorites' && !state.favorites.has(p.poem_id)) return false;
       if (state.genre !== 'all' && p.genreGroup !== state.genre) return false;
+      if (state.genre === '词牌' && state.tune && p.genre !== state.tune) return false;
       if (state.theme && (!Array.isArray(p.themes) || p.themes.indexOf(state.theme) < 0)) return false;
       if (tokens.length) {
         var hay = (p.poem_id + ' ' + p.title + ' ' + p.body + ' ' + p.genre + ' ' + p.genreGroup + ' ' + (p.themes || []).join(' ')).toLowerCase();
@@ -430,12 +488,16 @@
     var parts = [];
     if (state.query) parts.push('<span class="filter-pill">关键词：' + escapeHtml(state.query) + ' <button type="button" data-clear="query" aria-label="清除关键词">×</button></span>');
     if (state.theme) parts.push('<span class="filter-pill">主题：' + escapeHtml(state.theme) + ' <button type="button" data-clear="theme" aria-label="清除主题">×</button></span>');
+    if (state.tune) parts.push('<span class="filter-pill">词牌：' + escapeHtml(state.tune) + ' <button type="button" data-clear="tune" aria-label="清除词牌">×</button></span>');
     if (!parts.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     el.innerHTML = '<span>已筛选</span>' + parts.join('') + '<button type="button" class="filter-clear" data-reset-library>清除筛选</button>';
   }
 
   function renderLibrary() {
+    if (state.genre !== '词牌' && state.tune) state.tune = null;
+    renderLibraryHead();
+    renderTuneFilter();
     $$('.scope-tab', $('#scopeTabs')).forEach(function (btn) {
       var on = btn.getAttribute('data-scope') === state.scope;
       btn.classList.toggle('is-active', on);
@@ -455,6 +517,7 @@
     else if (state.scope === 'premium') summary += ' · 精品';
     else if (state.scope === 'excellent') summary += ' · 优秀';
     else if (state.scope === 'favorites') summary += ' · 我的收藏';
+    if (state.tune) summary += ' · 词牌：' + state.tune;
     if (state.query) summary += ' · 关键词「' + state.query + '」';
     $('#resultSummary').textContent = summary;
 
@@ -1278,6 +1341,19 @@
       var btn = e.target.closest('[data-genre]');
       if (!btn) return;
       state.genre = btn.getAttribute('data-genre');
+      if (state.genre !== '词牌') state.tune = null;
+      state.visible = PAGE_SIZE;
+      renderLibrary();
+    });
+    $('#tuneFilter').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-tune]');
+      if (!btn) return;
+      state.tune = btn.getAttribute('data-tune') || null;
+      state.visible = PAGE_SIZE;
+      renderLibrary();
+    });
+    $('#tuneSelect').addEventListener('change', function (e) {
+      state.tune = e.target.value || null;
       state.visible = PAGE_SIZE;
       renderLibrary();
     });
@@ -1285,8 +1361,19 @@
       var btn = e.target.closest('[data-theme]');
       if (!btn) return;
       state.theme = btn.getAttribute('data-theme');
+      state.scope = 'all';
+      state.genre = 'all';
+      state.tune = null;
+      state.query = '';
+      var inp = $('#searchInput');
+      if (inp) inp.value = '';
       state.visible = PAGE_SIZE;
       renderLibrary();
+      var lib = $('#library');
+      if (lib) lib.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#themeFilterBack').addEventListener('click', function () {
+      resetFilters();
       var lib = $('#library');
       if (lib) lib.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -1302,6 +1389,7 @@
         var what = clear.getAttribute('data-clear');
         if (what === 'query') { state.query = ''; var inp = $('#searchInput'); if (inp) inp.value = ''; }
         if (what === 'theme') state.theme = null;
+        if (what === 'tune') state.tune = null;
         state.visible = PAGE_SIZE;
         renderLibrary();
         return;
@@ -1469,6 +1557,7 @@
     state.scope = 'all';
     state.genre = 'all';
     state.theme = null;
+    state.tune = null;
     state.query = '';
     state.visible = PAGE_SIZE;
     var inp = $('#searchInput');

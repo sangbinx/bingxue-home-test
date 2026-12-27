@@ -109,12 +109,24 @@
 
   <section class="library-section section" id="library">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head" id="libraryHead">
         <div>
           <div class="section-kicker">EXPLORE THE COLLECTION</div>
           <h2 class="section-title" id="libraryTitle">在 2103 首诗词里，此刻相遇</h2>
           <p class="section-desc" id="libraryDesc">按诗号、标题、正文或主题，找一首想读的诗。</p>
         </div>
+      </div>
+
+      <div class="theme-filter-head" id="themeFilterHead" hidden>
+        <div class="theme-filter-top">
+          <div class="theme-filter-title-wrap">
+            <div class="section-kicker">主题诗词 · 已选主题</div>
+            <h2 class="theme-filter-title">你选择了主题：<span id="themeFilterName"></span></h2>
+            <p class="theme-filter-count">共 <b id="themeFilterCount">0</b> 首诗词</p>
+          </div>
+          <button type="button" class="btn btn-ghost theme-filter-back" id="themeFilterBack">返回诗词总览</button>
+        </div>
+        <p class="theme-filter-desc">还可以从下列条件中筛选</p>
       </div>
 
       <div class="library-toolbar">
@@ -150,6 +162,16 @@
               <option value="id">按诗号</option>
               <option value="random">随机漫读</option>
             </select>
+          </div>
+        </div>
+        <div class="tune-filter" id="tuneFilter" hidden>
+          <div class="tune-filter-head">
+            <span class="tune-filter-label">具体词牌</span>
+            <span class="tune-filter-hint">你还可以具体选择不同的词牌</span>
+          </div>
+          <div class="tune-filter-controls">
+            <div class="tune-chips" id="tuneChips" role="group" aria-label="常用词牌"></div>
+            <select class="tune-select" id="tuneSelect" aria-label="其他词牌"></select>
           </div>
         </div>
         <div class="active-filters" id="activeFilters" hidden></div>
