@@ -86,7 +86,14 @@
     playing: null,
     sharePoem: null,
     shareBlob: null,
-    shareUrl: ''
+    shareUrl: '',
+    editPoem: null,
+    editToken: '',
+    editStep: 'auth',
+    editPwdOpen: false,
+    editError: '',
+    editPwdError: '',
+    editBusy: false
   };
 
   var audio = new Audio();
@@ -187,6 +194,17 @@
 
   function saveFavorites() {
     try { localStorage.setItem('bx_proto_favorites_v1', JSON.stringify(Array.from(state.favorites))); } catch (e) {}
+  }
+
+  function getEditToken() {
+    try { return (sessionStorage.getItem('bx_poem_edit_token_v1') || '').trim(); } catch (e) { return ''; }
+  }
+
+  function setEditToken(token) {
+    try {
+      if (token) sessionStorage.setItem('bx_poem_edit_token_v1', token);
+      else sessionStorage.removeItem('bx_poem_edit_token_v1');
+    } catch (e) {}
   }
 
   function parseRankings(data) {
@@ -609,7 +627,7 @@
   }
 
   function anyModalOpen() {
-    return ['#poemModal', '#analysisModal', '#shareModal', '#aiModal', '#talkModal'].some(function (sel) {
+    return ['#poemModal', '#editModal', '#analysisModal', '#shareModal', '#aiModal', '#talkModal'].some(function (sel) {
       var m = $(sel);
       return m && !m.hidden;
     });
@@ -680,6 +698,7 @@
             '<button type="button" class="btn btn-secondary' + (fav ? ' is-fav' : '') + '" data-fav="' + p.poem_id + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
             '<button type="button" class="btn btn-share" data-modal-action="share">分享卡片</button>' +
             '<button type="button" class="btn btn-ghost" data-modal-action="talk">💬 留言交流</button>' +
+            '<button type="button" class="btn btn-ghost" data-modal-action="edit">✏️ 编辑诗词</button>' +
           '</div>' +
           '<div class="modal-nav">' +
             '<button type="button" class="modal-nav-btn" data-modal-nav="-1"' + (state.modalList.length < 2 ? ' disabled' : '') + '>← 上一首</button>' +
@@ -690,6 +709,174 @@
       '</div>';
     var scroller = $('.modal-scroll', modal);
     if (scroller) scroller.scrollTop = 0;
+  }
+
+  function closeEditModal() {
+    var modal = $('#editModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    modal.innerHTML = '';
+    state.editPwdOpen = false;
+    state.editError = '';
+    state.editPwdError = '';
+    state.editBusy = false;
+    syncBodyModal();
+  }
+
+  function openEditModal(p) {
+    if (!p) return;
+    state.editPoem = p;
+    state.editError = '';
+    state.editPwdError = '';
+    state.editPwdOpen = false;
+    state.editBusy = false;
+    state.editToken = getEditToken();
+    state.editStep = state.editToken ? 'form' : 'auth';
+    renderEditModal();
+    var modal = $('#editModal');
+    modal.hidden = false;
+    syncBodyModal();
+    var focusEl = $('#editTokenInput') || $('#editTitleInput');
+    if (focusEl) focusEl.focus();
+  }
+
+  function renderEditModal() {
+    var modal = $('#editModal');
+    var p = state.editPoem;
+    if (!modal || !p) return;
+    var inner = '';
+    if (state.editStep === 'auth') {
+      inner = '<div class="edit-auth-box">' +
+        '<p class="edit-hint">请输入诗词编辑口令</p>' +
+        '<input type="password" class="talk-input edit-input" id="editTokenInput" placeholder="编辑口令" autocomplete="current-password">' +
+        '<button type="button" class="btn btn-primary" id="editAuthBtn">进入编辑</button>' +
+        '<div class="edit-error">' + escapeHtml(state.editError || '') + '</div>' +
+      '</div>';
+    } else {
+      var pwdCard = '';
+      if (state.editPwdOpen) {
+        pwdCard = '<div class="edit-pwd-card">' +
+          '<div class="edit-pwd-title">修改诗词编辑口令</div>' +
+          '<input type="password" class="talk-input edit-input" id="editNewPwd" placeholder="新口令（8–64 位）" autocomplete="new-password">' +
+          '<input type="password" class="talk-input edit-input" id="editNewPwd2" placeholder="再次输入新口令" autocomplete="new-password">' +
+          '<div class="edit-pwd-actions">' +
+            '<button type="button" class="btn btn-primary" id="editPwdSaveBtn">保存新口令</button>' +
+            '<button type="button" class="btn btn-ghost" id="editPwdCancelBtn">取消</button>' +
+          '</div>' +
+          '<div class="edit-error">' + escapeHtml(state.editPwdError || '') + '</div>' +
+        '</div>';
+      }
+      inner = '<div class="edit-form">' +
+        '<label class="edit-field"><span>标题</span><input type="text" class="talk-input edit-input" id="editTitleInput" value="' + escapeHtml(p.title) + '"></label>' +
+        '<label class="edit-field"><span>创作日期</span><input type="text" class="talk-input edit-input" id="editDateInput" value="' + escapeHtml(p.date) + '" placeholder="如 2019.12.12"></label>' +
+        '<label class="edit-field"><span>正文</span><textarea class="talk-input edit-body-input" id="editBodyInput" rows="9">' + escapeHtml(cleanText(p.body)) + '</textarea></label>' +
+        '<div class="edit-actions">' +
+          '<button type="button" class="btn btn-primary" id="editSaveBtn">保存修改</button>' +
+          '<button type="button" class="btn btn-ghost" id="editChangePwdBtn">修改口令</button>' +
+          '<button type="button" class="btn btn-ghost" id="editCancelBtn">关闭</button>' +
+        '</div>' +
+        '<div class="edit-error">' + escapeHtml(state.editError || '') + '</div>' +
+        pwdCard +
+      '</div>';
+    }
+    modal.innerHTML = '<div class="modal-backdrop" data-close-edit></div>' +
+      '<div class="poem-modal edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">' +
+        '<button type="button" class="modal-close" data-close-edit aria-label="关闭">✕</button>' +
+        '<div class="modal-scroll">' +
+          '<div class="modal-kicker">编辑诗词 · 第 ' + escapeHtml(p.poem_id) + ' 首</div>' +
+          '<h2 class="modal-title" id="editTitle">' + escapeHtml(p.title) + '</h2>' +
+          inner +
+        '</div>' +
+      '</div>';
+  }
+
+  function doEditAuth() {
+    if (state.editBusy) return;
+    var inp = $('#editTokenInput');
+    var token = inp ? inp.value.trim() : '';
+    if (!token) { state.editError = '请输入编辑口令'; renderEditModal(); return; }
+    state.editBusy = true;
+    state.editError = '';
+    window.BXBridge.editAuth(token).then(function (res) {
+      state.editBusy = false;
+      if (!res || !res.ok) { state.editError = (res && res.error) || '口令不正确'; renderEditModal(); return; }
+      state.editToken = token;
+      setEditToken(token);
+      state.editStep = 'form';
+      state.editError = '';
+      renderEditModal();
+      var t = $('#editTitleInput');
+      if (t) t.focus();
+    }).catch(function (err) {
+      state.editBusy = false;
+      state.editError = '网络异常：' + (err && err.message ? err.message : '请稍后再试');
+      renderEditModal();
+    });
+  }
+
+  function doEditSave() {
+    if (state.editBusy || !state.editPoem) return;
+    var titleEl = $('#editTitleInput'), dateEl = $('#editDateInput'), bodyEl = $('#editBodyInput');
+    var title = titleEl ? titleEl.value.trim() : '';
+    var date = dateEl ? dateEl.value.trim() : '';
+    var body = bodyEl ? bodyEl.value.trim() : '';
+    if (!title) { state.editError = '标题不能为空'; renderEditModal(); return; }
+    if (!body) { state.editError = '正文不能为空'; renderEditModal(); return; }
+    state.editBusy = true;
+    state.editError = '';
+    var id = String(state.editPoem.poem_id);
+    window.BXBridge.saveCloudEdit(id, { title: title, date: date, body: body }, state.editToken).then(function (res) {
+      state.editBusy = false;
+      if (!res || !res.ok) {
+        if (res && res._status === 401) { state.editStep = 'auth'; state.editError = '口令已失效，请重新输入编辑口令'; }
+        else state.editError = (res && res.error) || '保存失败';
+        renderEditModal();
+        return;
+      }
+      state.editsMap.set(id, { title: title, date: date, body: body });
+      state.editsCount = state.editsMap.size;
+      buildEffective();
+      state.modalList = state.modalList.map(function (x) { return state.byId.get(String(x.poem_id)) || x; });
+      state.todayList = state.todayList.map(function (x) { return state.byId.get(String(x.poem_id)) || x; });
+      var fresh = state.byId.get(id);
+      if (fresh) {
+        state.currentPoem = fresh;
+        state.editPoem = fresh;
+      }
+      renderAll();
+      if (!$('#poemModal').hidden) renderModal();
+      closeEditModal();
+      toast('已保存云端修订');
+    }).catch(function (err) {
+      state.editBusy = false;
+      state.editError = '网络异常：' + (err && err.message ? err.message : '保存失败');
+      renderEditModal();
+    });
+  }
+
+  function doChangeEditPassword() {
+    if (state.editBusy) return;
+    var p1 = $('#editNewPwd'), p2 = $('#editNewPwd2');
+    var pwd = p1 ? p1.value : '', confirmPwd = p2 ? p2.value : '';
+    if (pwd.length < 8 || pwd.length > 64) { state.editPwdError = '口令长度需为 8–64 位'; renderEditModal(); return; }
+    if (pwd !== confirmPwd) { state.editPwdError = '两次输入的新口令不一致'; renderEditModal(); return; }
+    state.editBusy = true;
+    state.editPwdError = '';
+    window.BXBridge.changeEditPassword(state.editToken, pwd).then(function (res) {
+      state.editBusy = false;
+      if (!res || !res.ok) { state.editPwdError = (res && res.error) || '修改口令失败'; renderEditModal(); return; }
+      state.editToken = pwd;
+      setEditToken(pwd);
+      state.editPwdOpen = false;
+      state.editPwdError = '';
+      state.editError = '';
+      renderEditModal();
+      toast('编辑口令已修改');
+    }).catch(function (err) {
+      state.editBusy = false;
+      state.editPwdError = '网络异常：' + (err && err.message ? err.message : '修改失败');
+      renderEditModal();
+    });
   }
 
   function openAnalysisModal(p) {
@@ -1546,7 +1733,33 @@
       else if (act === 'share') openShareModal(p);
       else if (act === 'copy') copyText(poemFullText(p), '已复制全文');
       else if (act === 'talk') { if (window.BXTalk) window.BXTalk.open({ poemId: p.poem_id, poemTitle: p.title }); }
+      else if (act === 'edit') openEditModal(p);
     });
+
+    var editModal = $('#editModal');
+    if (editModal) {
+      editModal.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close-edit]')) { closeEditModal(); return; }
+        if (e.target.closest('#editAuthBtn')) { doEditAuth(); return; }
+        if (e.target.closest('#editSaveBtn')) { doEditSave(); return; }
+        if (e.target.closest('#editCancelBtn')) { closeEditModal(); return; }
+        if (e.target.closest('#editChangePwdBtn')) {
+          state.editPwdOpen = !state.editPwdOpen;
+          state.editPwdError = '';
+          renderEditModal();
+          var np = $('#editNewPwd');
+          if (np) np.focus();
+          return;
+        }
+        if (e.target.closest('#editPwdCancelBtn')) { state.editPwdOpen = false; state.editPwdError = ''; renderEditModal(); return; }
+        if (e.target.closest('#editPwdSaveBtn')) { doChangeEditPassword(); return; }
+      });
+      editModal.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        if (e.target && e.target.id === 'editTokenInput') { e.preventDefault(); doEditAuth(); }
+        else if (e.target && e.target.id === 'editNewPwd2') { e.preventDefault(); doChangeEditPassword(); }
+      });
+    }
 
     $('#analysisModal').addEventListener('click', function (e) {
       if (e.target.closest('[data-close-analysis]')) { closeAnalysisModal(); return; }
@@ -1581,6 +1794,12 @@
       if (e.key === 'Escape') {
         var talkModal = $('#talkModal');
         if (talkModal && !talkModal.hidden) return;
+        var editModal = $('#editModal');
+        if (editModal && !editModal.hidden) {
+          if (state.editPwdOpen) { state.editPwdOpen = false; state.editPwdError = ''; renderEditModal(); }
+          else closeEditModal();
+          return;
+        }
         var shareModal = $('#shareModal');
         var analysisModal = $('#analysisModal');
         var aiModal = $('#aiModal');

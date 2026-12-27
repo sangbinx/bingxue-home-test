@@ -59,8 +59,93 @@ function safeEqual(a, b) {
   return r === 0;
 }
 
-function isAdmin(req, env) {
-  return safeEqual(String(req.headers.get('X-Admin-Token') || ''), String(env.ADMIN_TOKEN || ''));
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+  return new Uint8Array(buf);
+}
+
+function timingSafeEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+function bytesToB64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+
+function b64ToBytes(s) {
+  const bin = atob(String(s || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function pbkdf2Hash(password, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' }, key, 256);
+  return new Uint8Array(bits);
+}
+
+async function makePasswordHash(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iterations = 100000;
+  const hash = await pbkdf2Hash(password, salt, iterations);
+  return 'pbkdf2_sha256$' + iterations + '$' + bytesToB64(salt) + '$' + bytesToB64(hash);
+}
+
+async function verifyPasswordHash(password, stored) {
+  const parts = String(stored || '').split('$');
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2_sha256') return false;
+  const iterations = parseInt(parts[1], 10);
+  if (!iterations || iterations < 1000 || iterations > 300000) return false;
+  let salt, expected;
+  try {
+    salt = b64ToBytes(parts[2]);
+    expected = b64ToBytes(parts[3]);
+  } catch (e) { return false; }
+  const actual = await pbkdf2Hash(password, salt, iterations);
+  return timingSafeEqual(actual, expected);
+}
+
+async function getStoredPasswordHash(env) {
+  if (!env || !env.DB) return '';
+  try {
+    const row = await env.DB.prepare("SELECT value FROM admin_settings WHERE key = 'password_hash'").first();
+    return row && row.value ? String(row.value) : '';
+  } catch (e) { return ''; }
+}
+
+async function savePasswordHash(env, hash) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)').run();
+  await env.DB.prepare("INSERT INTO admin_settings (key, value, updated_at) VALUES ('password_hash', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(hash, new Date().toISOString()).run();
+}
+
+
+async function isAdmin(req, env) {
+  const token = String(req.headers.get('X-Admin-Token') || '').trim();
+  if (!token) return false;
+  const stored = await getStoredPasswordHash(env);
+  if (stored) return await verifyPasswordHash(token, stored);
+  const secret = String(env.ADMIN_TOKEN || '').trim();
+  return !!secret && safeEqual(token, secret);
+}
+
+async function changeAdminPassword(env, request, origin) {
+  const data = await request.json().catch(function () { return null; });
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return out({ ok: false, error: '请求格式不正确' }, 400, origin);
+  const pwd = String(data.new_password == null ? '' : data.new_password).trim();
+  if (pwd.length < 8 || pwd.length > 64) return out({ ok: false, error: '新口令长度需为 8–64 位' }, 400, origin);
+  try {
+    const hash = await makePasswordHash(pwd);
+    await savePasswordHash(env, hash);
+    return out({ ok: true, success: true }, 200, origin);
+  } catch (e) {
+    return out({ ok: false, error: '修改口令失败' }, 500, origin);
+  }
 }
 
 function moderationStatus(text) {
@@ -535,10 +620,11 @@ export default {
       if (path === '/api/reports' && request.method === 'POST') return await createReport(env, request, origin);
       if (path === '/api/upload' && request.method === 'POST') return await handleUpload(env, request, url, origin, ctx);
       if (path.startsWith('/api/admin/')) {
-        if (!isAdmin(request, env)) return out({ ok: false, error: '管理口令不正确' }, 401, origin);
+        if (!(await isAdmin(request, env))) return out({ ok: false, error: '管理口令不正确' }, 401, origin);
         if (path === '/api/admin/data' && request.method === 'GET') return await adminData(env, origin, true);
         if (path === '/api/admin/action' && request.method === 'POST') return await adminAction(env, request, origin);
         if (path === '/api/admin/reply' && request.method === 'POST') return await adminReply(env, request, origin);
+        if (path === '/api/admin/password' && request.method === 'POST') return await changeAdminPassword(env, request, origin);
         return out({ ok: false, error: '管理接口不存在' }, 404, origin);
       }
       return out({ ok: false, error: '接口不存在' }, 404, origin);

@@ -28,8 +28,18 @@
     favorites: loadFavs(),
     filtered: [],
     detailId: null,
-    detailList: []
+    detailList: [],
+    playingId: null,
+    audioLoading: null
   };
+
+  var AUDIO_BASES = [
+    'https://audio.bingxue2026.com',
+    'https://pub-1f89bdd823e748d3b468bb1566f0c2a5.r2.dev'
+  ];
+  var detailAudio = new Audio();
+  detailAudio.preload = 'none';
+  var audioReq = 0;
 
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
@@ -60,6 +70,18 @@
   }
   function padId(id) { return String(id); }
   function bodyText(p) { return (p.body || []).join('\n'); }
+  function pairedBodyText(p) {
+    var lines = (p.body || []);
+    var rows = [];
+    for (var i = 0; i < lines.length; i += 2) {
+      rows.push(lines[i] + (i + 1 < lines.length ? lines[i + 1] : ''));
+    }
+    return rows.join('\n');
+  }
+  function audioUrls(id) {
+    var enc = encodeURIComponent(String(id));
+    return AUDIO_BASES.map(function (base) { return base + '/tangshi/' + enc + '_poem.mp3'; });
+  }
   function containsSquare(p) { return bodyText(p).indexOf('□') >= 0; }
 
   function applyFilters() {
@@ -214,6 +236,7 @@
     var p = BY_ID.get(String(id));
     if (!p) return;
     var list = state.filtered.length && state.filtered.some(function (x) { return x.id === p.id; }) ? state.filtered : POEMS;
+    stopDetailAudio();
     state.detailList = list;
     state.detailId = p.id;
     renderDetail();
@@ -236,10 +259,12 @@
       '<div class="ts-detail-meta"><span class="ts-detail-id">第 ' + escapeHtml(p.id) + ' 首</span><span class="ts-detail-genre">' + escapeHtml(p.genre) + '</span><span>唐诗三百首</span></div>' +
       '<h2 class="ts-detail-title" id="tsDetailTitle">' + escapeHtml(p.title) + '</h2>' +
       '<div class="ts-detail-author">作者：<b>' + escapeHtml(p.author) + '</b></div>' +
-      '<div class="ts-detail-body">' + escapeHtml(bodyText(p)) + '</div>' +
+      '<div class="ts-detail-body">' + escapeHtml(pairedBodyText(p)) + '</div>' +
       (containsSquare(p) ? '<div class="ts-note">原文此处有一字空缺（□），按源文件《唐诗三百首》原样保留。</div>' : '') +
       '<div class="ts-detail-actions">' +
-        '<button type="button" class="ts-btn ts-btn-primary" data-ts-act="copy">复制全文</button>' +
+        '<button type="button" class="ts-btn ts-btn-primary" data-ts-act="play">▶ 听录音</button>' +
+        '<button type="button" class="ts-btn ts-btn-blue" data-ts-act="analyze">赏解析</button>' +
+        '<button type="button" class="ts-btn" data-ts-act="copy">复制全文</button>' +
         '<button type="button" class="ts-btn ts-btn-fav' + (faved ? ' is-on' : '') + '" data-ts-act="fav">' + (faved ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
       '</div>' +
       '<div class="ts-detail-nav">' +
@@ -249,11 +274,68 @@
       '</div>';
     var body = $('#tsDetailBody');
     if (body) body.innerHTML = html;
+    updateAudioBtn();
+  }
+
+  function updateAudioBtn() {
+    var btn = $('#tsDetail [data-ts-act="play"]');
+    if (!btn) return;
+    var p = BY_ID.get(state.detailId);
+    if (!p) return;
+    var playing = state.playingId === p.id && !detailAudio.paused;
+    btn.textContent = state.audioLoading === p.id ? '加载中…' : (playing ? '⏸ 暂停' : '▶ 听录音');
+  }
+
+  function stopDetailAudio() {
+    audioReq++;
+    try { detailAudio.pause(); detailAudio.removeAttribute('src'); detailAudio.load(); } catch (e) {}
+    detailAudio.onerror = null;
+    detailAudio.onplaying = null;
+    detailAudio.onended = null;
+    state.playingId = null;
+    state.audioLoading = null;
+    updateAudioBtn();
+  }
+
+  function playRecording(id) {
+    var p = BY_ID.get(String(id));
+    if (!p) return;
+    if (state.playingId === p.id && !detailAudio.paused) { detailAudio.pause(); updateAudioBtn(); return; }
+    stopDetailAudio();
+    var token = ++audioReq;
+    var urls = audioUrls(p.id);
+    var idx = 0;
+    var loadingUrl = '';
+    state.playingId = p.id;
+    state.audioLoading = p.id;
+    updateAudioBtn();
+    function fail(msg) {
+      if (token !== audioReq) return;
+      state.playingId = null;
+      state.audioLoading = null;
+      updateAudioBtn();
+      toast(msg || '录音加载失败，请稍后再试');
+    }
+    function tryNext() {
+      if (token !== audioReq) return;
+      if (idx >= urls.length) { fail('录音加载失败，请稍后再试'); return; }
+      loadingUrl = urls[idx++];
+      detailAudio.onerror = function () { if (token === audioReq) { loadingUrl = ''; tryNext(); } };
+      detailAudio.onplaying = function () { if (token !== audioReq) return; loadingUrl = ''; state.audioLoading = null; updateAudioBtn(); };
+      detailAudio.onended = function () { if (token !== audioReq) return; loadingUrl = ''; state.playingId = null; state.audioLoading = null; updateAudioBtn(); };
+      detailAudio.src = loadingUrl;
+      detailAudio.load();
+      var pr;
+      try { pr = detailAudio.play(); } catch (e) { loadingUrl = ''; tryNext(); return; }
+      if (pr && pr.catch) pr.catch(function () { if (token === audioReq && loadingUrl) { loadingUrl = ''; tryNext(); } });
+    }
+    tryNext();
   }
 
   function closeDetail() {
     var modal = $('#tsDetail');
     if (!modal || modal.hidden) return;
+    stopDetailAudio();
     modal.hidden = true;
     state.detailId = null;
     document.body.classList.remove('ts-modal-open');
@@ -318,6 +400,10 @@
       var b = e.target.closest('[data-author]'); if (!b) return;
       var v = b.getAttribute('data-author');
       state.author = (v === state.author) ? 'all' : v;
+      var idx = $('#tsAuthorIndex');
+      if (idx) idx.hidden = true;
+      var ab = $('#tsAllAuthorsBtn');
+      if (ab) ab.setAttribute('aria-expanded', 'false');
       renderAll();
     });
     $('#tsAllAuthorsBtn').addEventListener('click', function () {
@@ -353,10 +439,12 @@
       var act = btn.getAttribute('data-ts-act');
       if (act === 'copy') copyPoem(state.detailId);
       else if (act === 'fav') toggleFavorite(state.detailId);
+      else if (act === 'play') playRecording(state.detailId);
+      else if (act === 'analyze') toast('这首唐诗的解析内容正在整理中，稍后再来查看。');
       else if (act === 'prev' || act === 'next') {
         var idx = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
         var np = act === 'prev' ? state.detailList[idx - 1] : state.detailList[idx + 1];
-        if (np) { state.detailId = np.id; renderDetail(); try { history.replaceState(null, '', '#' + np.id); } catch (e) {} }
+        if (np) { stopDetailAudio(); state.detailId = np.id; renderDetail(); try { history.replaceState(null, '', '#' + np.id); } catch (e) {} }
       }
     });
     document.addEventListener('keydown', function (e) {
@@ -365,10 +453,10 @@
       if (e.key === 'Escape') closeDetail();
       else if (e.key === 'ArrowLeft' && state.detailList.length) {
         var idx = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
-        if (idx > 0) { state.detailId = state.detailList[idx - 1].id; renderDetail(); }
+        if (idx > 0) { stopDetailAudio(); state.detailId = state.detailList[idx - 1].id; renderDetail(); }
       } else if (e.key === 'ArrowRight' && state.detailList.length) {
         var idx2 = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
-        if (idx2 >= 0 && idx2 < state.detailList.length - 1) { state.detailId = state.detailList[idx2 + 1].id; renderDetail(); }
+        if (idx2 >= 0 && idx2 < state.detailList.length - 1) { stopDetailAudio(); state.detailId = state.detailList[idx2 + 1].id; renderDetail(); }
       }
     });
   }

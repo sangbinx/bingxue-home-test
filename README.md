@@ -40,7 +40,7 @@
 - 榜单：poem_rankings_final.json，精品 185 + 优秀 213，去重 398。
 - 页面上的数量、标题与搜索提示均由脚本按实际数据动态生成；未修改规范格式库、未修改诗词馆任何文件、未推送 GitHub、未部署线上。
 
-## 接入原站的接口（assets/bridge.js，version 1.2.0）
+## 接入原站的接口（assets/bridge.js，version 1.3.0）
 
 页面启动前可在 index.html 的 bridge.js 之前插入：
 
@@ -70,6 +70,10 @@
 - BXBridge.fetchAnalysis(pid, timeoutMs)（依次请求两域，无解析时 reject Error('no-analysis')）
 - BXBridge.config.aiWorkerUrl（默认 https://poem.bingxue2026.com）
 - BXBridge.fetchCloudEdits(timeoutMs)（后台同步修订，不向访客展示状态）
+- BXBridge.editAuth(token)（GET /auth Bearer 校验编辑口令，成功返回 ok:true）
+- BXBridge.saveCloudEdit(pid, edited, token)（POST /edit 保存云端修订，edited={title,date,body}，请求体 poem_id + edited_body JSON 字符串）
+- BXBridge.changeEditPassword(token, newPassword)（POST /change-password 修改编辑口令）
+- BXBridge.editTokenKey（当前为 bx_poem_edit_token_v1，页面用 sessionStorage 保存口令）
 
 后续接入时，只需在宿主页面注入 hooks 或修改 bridge.js 默认路由；首页内部不需要改动。
 
@@ -184,3 +188,41 @@
 - 截图：视频制作/_cache/home_r7_desktop.png、home_r7_desktop_share.png、home_r7_mobile_talk_header.png、home_r7_tangshi_desktop.png、home_r7_tangshi_mobile.png、home_r7_tangshi_detail.png、home_r7_mobile_top.png。
 - 备份：视频制作/_cache/首页改造测试版_备份_第七轮_20261227/。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt 与 唐诗三百首.txt 原文均未改动。
+
+## 第八轮（2026-12-28）：诗词编辑入口/修改口令、交流管理改口令、唐诗完善
+
+### 用户要求
+- 首页诗词详情恢复编辑entry；输入口令后提供修改口令小窗；交流管理登录后同样提供修改口令入口。
+- 唐诗三百首：全部诗人(77)默认隐藏、点击才展开；详情两句一行节省空间；每首详情增加「听录音」（本轮补上音频）和「赏解析」（先加按钮，解析内容后续提供）。
+
+### 首页诗词编辑与修改口令
+- assets/bridge.js 升 1.3.0：新增 editAuth / saveCloudEdit / changeEditPassword，请求 Worker poem-edit.bingxue2026.com，带 Bearer 口令；editTokenKey 为 bx_poem_edit_token_v1。
+- index.html：加载 style.css / bridge.js / app.js / quiz.js / talk.js 均改 ?v=8；新增 #editModal。
+- assets/app.js：诗词详情新增「✏️ 编辑诗词」按钮；两步弹窗（口令验证 → 标题/日期/正文编辑）；保存后更新 editsMap/全页与详情弹窗；修改口令小面板（新口令 8–64 位，两次一致）；401 提示口令失效回登录步；Esc/Enter 处理。
+- Worker poem-edit-worker（src/index.js 298 行）改为 PBKDF2-SHA256(100000, 16B salt) 存 D1 admin_settings.password_hash，无哈希回退 env.EDIT_TOKEN；新增 POST /change-password；D1 poem_edits 已建 admin_settings 表；wrangler deploy 成功（Version ID 1795eef5-0a9f-476a-8fd2-239256625e4e）。
+
+### 交流区管理改口令
+- assets/talk.js：管理后台头部新增「修改口令」按钮 #adminPwdBtn 与口令面板（#adminNewPwd/#adminNewPwd2/#adminPwdSaveBtn/#adminPwdCancelBtn）；POST /api/admin/password 带 X-Admin-Token 与 {new_password}，成功后更新 sessionStorage token。
+- talkworker/src/index.js + schema.sql：admin_settings 表与服务端改口令接口；wrangler deploy 成功（Version ID fcb991b8-e7a6-4fdb-8c7f-8be254c85e5d）；D1 poem_talk_test 已建 admin_settings 表。
+
+### 唐诗三百首完善
+- 作者索引：.ts-author-index[hidden]{display:none} 修复 hidden 被 display:grid 覆盖；默认隐藏（77 项），点「全部诗人(77)」展开，选作者或再次点击收起。
+- 详情正文两句一行（pairedBodyText：每两句合并一行、奇数末句单独），复制仍逐句；详情字号 19px/行高 1.85（手机 17px/1.8）。
+- 详情按钮：▶ 听录音（主色）、赏解析（蓝色）、复制全文、收藏；切换/关闭详情停止上一首音频。
+- 听录音：audioUrls 双域 https://audio.bingxue2026.com/tangshi/<id>_poem.mp3 优先，失败回退 https://pub-1f89bdd823e748d3b468bb1566f0c2a5.r2.dev/tangshi/<id>_poem.mp3；播放/暂停切换、loading 状态、onended 复位。
+- 320 首唐诗 TTS 已生成并上传 R2 前缀 tangshi/（320/320 成功，ContentType audio/mpeg），公网抽检 001/320 两个域名均 206 audio/mpeg。
+- 赏解析按钮当前 toast：「这首唐诗的解析内容正在整理中，稍后再来查看。」解析内容待用户提供后再接入。
+
+### 第八轮验证（2026-12-28）
+- Node --check：assets/app.js、bridge.js、talk.js、tangshi.js、quiz.js 全部通过。
+- 本地 Edge 9222 + 8770 CDP 测试（_test_home_round8.mjs）exit 0、errors []：
+  - 首页详情出现「✏️ 编辑诗词」；口令步 → 表单显示原标题/日期/正文；改口令面板存在且 payload 正确；保存 payload {poem_id:"2111", edited_body:"{title,date,body}"}、Bearer 口令正确（测试用 fetch stub，不改线上数据）；toast「已保存云端修订」。
+  - 交流管理「修改口令」面板存在，payload {new_password}、X-Admin-Token 正确（同样 fetch stub）；toast「管理口令已修改」。
+  - 唐诗作者索引初始 hidden=true、display:none、77 项；点击展开 grid、aria-expanded=true；选作者后收起且找到 39 首（杜甫）。
+  - 唐诗 001《感遇四首之一》正文 10 句显示 5 行（两句一行：孤鸿海上来，池潢不敢顾；…）；按钮顺序 听录音/赏解析/复制全文/收藏/上一首/下一首。
+  - 听录音加载 https://audio.bingxue2026.com/tangshi/001_poem.mp3，按钮变「⏸ 暂停」，再点变回「▶ 听录音」；赏解析 toast 正确。
+  - 手机 390×844：无横向溢出（overflow 0），详情正文 17px/30.6px、5 行。
+- 线上 Worker 抽查：poem-edit.bingxue2026.com 根 200；错误口令 /auth 与 /change-password 均 401；talk-api.bingxue2026.com 错误口令 /api/admin/data 与 /api/admin/password 均 401，原管理口令 /api/admin/data 200（口令哈希未写入前回退 env 管理模式正常）。
+- 截图：视频制作/_cache/home_r8_edit_form.png、home_r8_edit_saved.png、home_r8_talk_admin_pwd.png、home_r8_tangshi_authors.png、home_r8_tangshi_detail.png、home_r8_tangshi_detail_mobile.png。
+- 备份：视频制作/_cache/首页改造测试版_备份_第八轮_20261228/。
+- 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、唐诗三百首.txt 原文均未改动。

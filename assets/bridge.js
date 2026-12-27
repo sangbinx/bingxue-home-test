@@ -62,6 +62,27 @@
     return true;
   }
 
+  function editRequest(path, opts) {
+    opts = opts || {};
+    var headers = { 'Accept': 'application/json' };
+    if (opts.token) headers['Authorization'] = 'Bearer ' + opts.token;
+    var init = { method: opts.method || 'GET', headers: headers, cache: 'no-store' };
+    if (opts.json !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.json);
+    }
+    var url = cfg.editWorkerUrl.replace(/\/+$/, '') + path;
+    return fetch(url, init).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = {};
+        try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { error: '服务器返回异常' }; }
+        data._status = res.status;
+        if (!res.ok) { data.ok = false; if (!data.error) data.error = '请求失败（' + res.status + '）'; }
+        return data;
+      });
+    });
+  }
+
   function r2Bases() {
     return [cfg.r2Base, cfg.r2FallbackBase].map(function (b) {
       return String(b || '').replace(/\/+$/, '');
@@ -69,7 +90,8 @@
   }
 
   var Bridge = {
-    version: '1.2.0',
+    version: '1.3.0',
+    editTokenKey: 'bx_poem_edit_token_v1',
     config: cfg,
     urlFor: function (name, params) {
       return fillRoute(name, params);
@@ -170,6 +192,23 @@
           if (timer) clearTimeout(timer);
           throw err;
         });
+    },
+    editAuth: function (password) {
+      return editRequest('/auth', { token: String(password || '').trim() });
+    },
+    saveCloudEdit: function (pid, edited, token) {
+      return editRequest('/edit', {
+        method: 'POST',
+        token: token,
+        json: { poem_id: String(pid), edited_body: JSON.stringify(edited || {}) }
+      });
+    },
+    changeEditPassword: function (token, newPassword) {
+      return editRequest('/change-password', {
+        method: 'POST',
+        token: token,
+        json: { new_password: String(newPassword || '') }
+      });
     }
   };
 

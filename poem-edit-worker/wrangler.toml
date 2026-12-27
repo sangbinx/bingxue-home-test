@@ -1,0 +1,8 @@
+name = "poem-edit-worker"
+main = "src/index.js"
+compatibility_date = "2026-06-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "poem_edits"
+database_id = "345f375c-65ab-489d-a47f-1785a6538992"

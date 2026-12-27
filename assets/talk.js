@@ -113,7 +113,7 @@
     comments: {},
     report: { type: '', id: 0 },
     lightbox: '',
-    admin: { token: getAdminToken(), data: null, loading: false, tab: 'pending', error: '', replyOpen: 0 }
+    admin: { token: getAdminToken(), data: null, loading: false, tab: 'pending', error: '', replyOpen: 0, pwdOpen: false, pwdError: '' }
   };
 
   function api(path, opts) {
@@ -659,7 +659,14 @@
       ['users', '用户 (' + users.length + ')']
     ];
     var html = '<div class="talk-admin-head"><div class="talk-admin-stats"><span>帖子 ' + (d.stats && d.stats.posts || 0) + '</span><span>待审核 ' + (d.stats && d.stats.pending || 0) + '</span><span>待处理举报 ' + (d.stats && d.stats.reports_open || 0) + '</span><span>用户 ' + (d.stats && d.stats.users || 0) + '</span></div>' +
-      '<button type="button" class="talk-mini-btn" id="adminLogoutBtn">退出管理</button></div>';
+      '<span class="talk-admin-head-actions"><button type="button" class="talk-mini-btn" id="adminPwdBtn">修改口令</button><button type="button" class="talk-mini-btn" id="adminLogoutBtn">退出管理</button></span></div>';
+    if (state.admin.pwdOpen) {
+      html += '<div class="talk-admin-password-card"><div class="talk-admin-password-title">修改管理口令</div>' +
+        '<input type="password" class="talk-input" id="adminNewPwd" placeholder="新口令（8–64 位）" autocomplete="new-password">' +
+        '<input type="password" class="talk-input" id="adminNewPwd2" placeholder="再次输入新口令" autocomplete="new-password">' +
+        '<div class="talk-admin-password-actions"><button type="button" class="talk-primary" id="adminPwdSaveBtn">保存新口令</button><button type="button" class="talk-mini-btn" id="adminPwdCancelBtn">取消</button></div>' +
+        '<div class="talk-admin-error">' + esc(state.admin.pwdError || '') + '</div></div>';
+    }
     html += '<div class="talk-admin-tabs">' + tabs.map(function (tab) {
       return '<button type="button" class="talk-tab' + (t === tab[0] ? ' is-active' : '') + '" data-admin-tab="' + tab[0] + '">' + tab[1] + '</button>';
     }).join('') + '</div>';
@@ -710,9 +717,37 @@
     }).catch(function (err) { toast('网络异常：' + (err && err.message ? err.message : '回复失败')); });
   }
 
+  function saveAdminPassword() {
+    var p1 = document.getElementById('adminNewPwd');
+    var p2 = document.getElementById('adminNewPwd2');
+    var pwd = p1 ? p1.value : '';
+    var confirmPwd = p2 ? p2.value : '';
+    if (pwd.length < 8 || pwd.length > 64) { state.admin.pwdError = '口令长度需为 8–64 位'; renderAdmin(); return; }
+    if (pwd !== confirmPwd) { state.admin.pwdError = '两次输入的新口令不一致'; renderAdmin(); return; }
+    api('/api/admin/password', { method: 'POST', admin: true, json: { new_password: pwd } }).then(function (res) {
+      if (!res.ok) {
+        if (res._status === 401) { emitAuthError(res); return; }
+        state.admin.pwdError = res.error || '修改口令失败';
+        renderAdmin();
+        return;
+      }
+      state.admin.token = pwd;
+      try { sessionStorage.setItem(KEY_ADMIN, pwd); } catch (e) {}
+      state.admin.pwdOpen = false;
+      state.admin.pwdError = '';
+      toast('管理口令已修改');
+      renderAdmin();
+    }).catch(function (err) {
+      state.admin.pwdError = '网络异常：' + (err && err.message ? err.message : '修改失败');
+      renderAdmin();
+    });
+  }
+
   function toggleAdmin() {
     if (state.view === 'admin') {
       state.view = 'feed';
+      state.admin.pwdOpen = false;
+      state.admin.pwdError = '';
       renderAdmin();
       loadFeed(true);
       return;
@@ -973,6 +1008,16 @@
     if (t.closest('#talkRefreshBtn')) { if (state.view === 'admin') loadAdmin(); else loadFeed(true); return; }
     if (t.closest('#talkBackFeedBtn')) { state.view = 'feed'; renderAdmin(); loadFeed(true); return; }
     if (t.closest('#adminReloadBtn')) { loadAdmin(); return; }
+    if (t.closest('#adminPwdBtn')) {
+      state.admin.pwdOpen = !state.admin.pwdOpen;
+      state.admin.pwdError = '';
+      renderAdmin();
+      var np = document.getElementById('adminNewPwd');
+      if (np) np.focus();
+      return;
+    }
+    if (t.closest('#adminPwdCancelBtn')) { state.admin.pwdOpen = false; state.admin.pwdError = ''; renderAdmin(); return; }
+    if (t.closest('#adminPwdSaveBtn')) { saveAdminPassword(); return; }
     if (t.closest('#adminLoginBtn')) {
       var ti = document.getElementById('adminTokenInput');
       var token = (ti && ti.value || '').trim();
@@ -988,6 +1033,8 @@
       try { sessionStorage.removeItem(KEY_ADMIN); } catch (e) {}
       state.admin.data = null;
       state.admin.replyOpen = 0;
+      state.admin.pwdOpen = false;
+      state.admin.pwdError = '';
       renderAdmin();
       return;
     }
@@ -1106,6 +1153,10 @@
     if (!modal) return;
     modal.addEventListener('click', onModalClick);
     modal.addEventListener('change', onModalChange);
+    modal.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target) return;
+      if (e.target.id === 'adminNewPwd2') { e.preventDefault(); saveAdminPassword(); }
+    });
     modal.addEventListener('error', function (e) {
       var el = e && e.target;
       if (!el || !el.getAttribute) return;

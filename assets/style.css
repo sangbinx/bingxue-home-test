@@ -753,6 +753,27 @@ button { -webkit-tap-highlight-color: transparent; }
 
 
 /* ===== Round 7: Tang/Song services, share guidance, mobile talk fullscreen ===== */
+
+/* ===== Round 8: poem edit modal, password panels, talk admin password ===== */
+.edit-auth-box { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.edit-hint { margin: 0; color: #4b5b51; font-size: 14px; }
+.edit-input, .edit-body-input { width: 100%; box-sizing: border-box; }
+.edit-form { display: flex; flex-direction: column; gap: 12px; }
+.edit-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #35463c; }
+.edit-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.edit-error { color: #b23a2e; font-size: 13px; min-height: 18px; }
+.edit-pwd-card { margin-top: 6px; padding: 14px; border: 1px solid #d9e4ef; border-radius: 14px; background: #f7fbff; display: flex; flex-direction: column; gap: 10px; }
+.edit-pwd-title, .talk-admin-password-title { font-size: 14px; font-weight: 800; color: #1e3a5f; }
+.edit-pwd-actions, .talk-admin-password-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.edit-body-input { min-height: 190px; resize: vertical; line-height: 1.8; font-family: inherit; }
+.talk-admin-head-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.talk-admin-password-card { margin: 0 0 12px; padding: 14px; border: 1px solid #d9e4ef; border-radius: 14px; background: #f7fbff; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 680px) {
+  .edit-modal .modal-scroll { padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .talk-admin-head-actions { margin-left: auto; }
+  .talk-admin-password-card { padding: 12px; }
+}
+
 .service-card.is-coming { border-style: dashed; background: linear-gradient(145deg, #ffffff 0%, #f7f7f3 100%); }
 .service-card.is-coming .service-link { color: #9a7a3a; }
 .service-card.is-coming .service-icon { filter: grayscale(0.35); }
