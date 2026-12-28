@@ -120,7 +120,7 @@
   function renderTuneChips() {
     var el = $('#scTuneChips');
     if (!el) return;
-    var html = '<button type="button" class="sc-chip' + (state.tune === 'all' ? ' is-active' : '') + '" data-tune="all">全部 <small>' + POEMS.length + '</small></button>';
+    var html = '<button type="button" class="sc-chip' + (state.tune === 'all' ? ' is-active' : '') + '" data-tune="all">全部</button>';
     topTuneNames().forEach(function (name) {
       html += '<button type="button" class="sc-chip' + (state.tune === name ? ' is-active' : '') + '" data-tune="' + escapeHtml(name) + '">' + escapeHtml(name) + ' <small>' + (TUNE_COUNT.get(name) || 0) + '</small></button>';
     });

@@ -320,3 +320,31 @@
 - 截图：视频制作/_cache/home_r11_songci_analysis.png、home_r11_songci_analysis_mobile.png。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析/*.txt 均未改动。
 
+
+
+
+## 第十二轮（2026-12-28）：宋词赏析 280 首全部上线 + 两页空状态块修复 + 词牌/词人筛选行统一
+
+### 用户要求
+- 宋词三百首赏析 280 首全部解析内容已在工作区，接入上线；
+- 唐诗三百首、宋词三百首在未筛选时第一页 24 首后仍冒出「没有找到相应…清除筛选」空状态块（位于「再显示 N 首」按钮上方），应只在真的无结果时显示；
+- 宋词三百首「词牌：全部 280 … 全部词牌（167）」与「词人：全部 … 全部词人（83）」的表述与排布改成一致。
+
+### 改动
+- 运行 视频制作/_cache/build_songci_analysis.mjs（源 宋词三百首_赏析/*.txt 280 个只读）：生成 首页改造测试版/data/songci_analysis.js，window.BX_SONGCI_ANALYSIS 共 280 条（001–280），236351 字节；每篇均含四段【创作背景】【名句与难词】【意象与意境】【作者心怀】。
+- 首页改造测试版/assets/tangshi.css：新增 .ts-empty[hidden]{display:none} 与 .ts-active[hidden]{display:none}（原 .ts-empty 写 display:flex 覆盖了 hidden 属性）。
+- 首页改造测试版/assets/songci.css：新增 .sc-empty[hidden]{display:none} 与 .sc-active[hidden]{display:none}；.sc-author-row 扩展到 .sc-tune-row（桌面 flex-wrap:wrap、chips flex:1；手机 390 两行均为 grid：标签+c 横滑 chips 第一行、全部词牌/全部词人按钮第二行左对齐）。
+- 首页改造测试版/assets/songci.js：renderTuneChips 的「全部 280」改为「全部」，与词人行一致（总数仍由「找到 280 首」与页面统计展示）。
+- 首页改造测试版/songci.html：#scTuneChips 加 class sc-tune-chips；页脚改为「赏析内容已全部上线（共 280 首）」；版本号升级：songci.css?v=3、data/songci_analysis.js?v=2、assets/songci.js?v=3。
+- 首页改造测试版/tangshi.html：tangshi.css?v=10。
+- 备份：视频制作/_cache/首页改造测试版_备份_第十二轮_20261228/（songci.html、tangshi.html、assets/songci.css、assets/songci.js、assets/tangshi.css、data/songci_analysis.js、README.md）。
+- 测试脚本：视频制作/_cache/_test_home_round12.mjs（内置本地 8770 静态服务 + 无头 Edge 9223 CDP；BASE 环境变量可切线上）。
+
+### 第十二轮验证
+- 本地（http://127.0.0.1:8770/）通过 ok:true、errors []：
+  - 唐诗：初始 24 卡，「没有找到」块 hidden=true 且 computed display=none，再显示按钮可见（「再显示 24 首（还剩 296 首）」）；点更多变 48 卡且空块仍 none；无结果搜索时才显示空块（flex）并隐藏更多按钮；清除筛选恢复 24 卡。
+  - 宋词：初始 24 卡，空状态块 hidden/display:none，再显示按钮可见（「再显示 24 首（还剩 256 首）」）；无结果时才显示空块；window.BX_SONGCI_ANALYSIS 280 条 001–280；#280《念奴娇》张孝祥赏析四段齐全无占位、#021 有赏析无占位；页脚显示已全部上线（280 首）。
+  - 筛选行：桌面与手机 390 下词牌行与词人行的 display/flexWrap/alignItems/gap/位置/«chips» 滚动属性完全一致，首枚均为「全部」，按钮为「全部词牌（167）」「全部词人（83）」；手机无横向溢出（overflow 0），词牌/词人 chips 均 nowrap + overflow-x:auto，按钮在第二行左对齐（更多按钮 top 41、left 0）。
+  - 唐诗手机 390 无横向溢出。
+- 截图：视频制作/_cache/home_r12_tangshi_desktop.png、home_r12_songci_desktop.png、home_r12_songci_mobile.png、home_r12_tangshi_mobile.png。
+- 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析/*.txt 均未改动。

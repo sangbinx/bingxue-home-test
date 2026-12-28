@@ -73,6 +73,7 @@ button{font-family:inherit}
 .ts-fav-chip.is-active{background:#c14860;border-color:#c14860;color:#fff}
 .ts-fav-chip span{display:inline-block;min-width:15px;text-align:center;font-weight:700}
 .ts-active{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#6b786f}
+.ts-active[hidden]{display:none}
 .ts-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff7e8;border:1px solid #eed8a8;color:#795616;font-size:12px}
 .ts-pill button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:0;line-height:1}
 .ts-clear-link{border:0;background:transparent;color:#1e5fbe;cursor:pointer;font-size:12px;text-decoration:underline;padding:0}
@@ -101,6 +102,7 @@ button{font-family:inherit}
 .ts-card:hover .ts-open{text-decoration:underline}
 
 .ts-empty{text-align:center;padding:52px 20px;border:1px dashed var(--line);border-radius:20px;background:rgba(255,255,255,.7);display:flex;flex-direction:column;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.ts-empty[hidden]{display:none}
 .ts-empty strong{color:var(--ink);font-size:17px}
 .ts-clear-btn,.ts-load-more{border:1px solid rgba(31,122,73,.35);background:#fff;color:#1b6b43;border-radius:999px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer}
 .ts-clear-btn:hover,.ts-load-more:hover{background:#eef8f1}
