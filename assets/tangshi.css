@@ -130,6 +130,10 @@ button{font-family:inherit}
 .ts-detail-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .ts-detail-pos{font-size:12px;color:#8a968e;flex:1;text-align:center}
 .ts-note{margin-top:10px;font-size:12px;color:#9a6a3a;background:#fff8ec;border:1px solid #f0ddb8;border-radius:10px;padding:7px 10px}
+.ts-analysis-label{margin:18px 0 6px;font-size:13px;font-weight:700;color:#2f6fd0;letter-spacing:.08em}
+.ts-analysis-poem{font-family:var(--kai);font-size:17px;line-height:1.8;color:#24332a;white-space:pre-wrap;word-break:break-word;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.ts-analysis-text{font-size:16px;line-height:1.95;color:#33443a;white-space:pre-wrap;word-break:break-word;margin:0;padding:2px 0 4px}
+.ts-analysis-actions{display:flex;justify-content:flex-end;margin-top:18px}
 
 /* footer */
 .ts-footer{padding:24px 0 calc(24px + env(safe-area-inset-bottom));color:#7a887f;font-size:13px;text-align:center;border-top:1px solid var(--line);background:rgba(255,255,255,.65)}
@@ -176,6 +180,8 @@ button{font-family:inherit}
   .ts-modal-scroll{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
   .ts-detail-body{font-size:17px;line-height:1.8}
   .ts-detail-actions .ts-btn{padding:8px 13px;font-size:12px}
+  .ts-analysis-poem{font-size:16px}
+  .ts-analysis-text{font-size:15px;line-height:1.9}
 }
 @media (max-width:360px){
   .ts-brand-text strong{font-size:15px}

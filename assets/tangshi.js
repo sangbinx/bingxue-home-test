@@ -29,6 +29,7 @@
     filtered: [],
     detailId: null,
     detailList: [],
+    analysisId: null,
     playingId: null,
     audioLoading: null
   };
@@ -335,6 +336,7 @@
   function closeDetail() {
     var modal = $('#tsDetail');
     if (!modal || modal.hidden) return;
+    closeAnalysis();
     stopDetailAudio();
     modal.hidden = true;
     state.detailId = null;
@@ -342,6 +344,47 @@
     if (location.hash && BY_ID.has(location.hash.slice(1))) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     }
+  }
+
+  function renderAnalysis() {
+    var p = BY_ID.get(state.analysisId);
+    if (!p) return;
+    var map = window.BX_TANGSHI_ANALYSIS || {};
+    var analysis = map[p.id] || '';
+    var html =
+      '<div class="ts-detail-meta"><span class="ts-detail-id">第 ' + escapeHtml(p.id) + ' 首</span><span class="ts-detail-genre">' + escapeHtml(p.genre) + '</span><span>唐诗三百首</span></div>' +
+      '<h2 class="ts-detail-title" id="tsAnalysisTitle">' + escapeHtml(p.title) + '</h2>' +
+      '<div class="ts-detail-author">作者：<b>' + escapeHtml(p.author) + '</b></div>' +
+      '<div class="ts-analysis-label">原文</div>' +
+      '<div class="ts-analysis-poem">' + escapeHtml(pairedBodyText(p)) + '</div>' +
+      '<div class="ts-analysis-label">赏析</div>' +
+      (analysis
+        ? '<div class="ts-analysis-text">' + escapeHtml(analysis) + '</div>'
+        : '<div class="ts-analysis-text">这首唐诗的解析内容正在整理中，稍后再来查看。</div>') +
+      '<div class="ts-analysis-actions"><button type="button" class="ts-btn" data-ts-analysis-close>← 返回原文</button></div>';
+    var body = $('#tsAnalysisBody');
+    if (body) { body.innerHTML = html; body.scrollTop = 0; }
+  }
+
+  function openAnalysis(id) {
+    var p = BY_ID.get(String(id));
+    if (!p) return;
+    state.analysisId = p.id;
+    renderAnalysis();
+    var modal = $('#tsAnalysis');
+    if (modal) modal.hidden = false;
+    document.body.classList.add('ts-modal-open');
+    var closeBtn = modal && modal.querySelector('.ts-modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeAnalysis() {
+    var modal = $('#tsAnalysis');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    state.analysisId = null;
+    var btn = $('#tsDetail [data-ts-act="analyze"]');
+    if (btn) btn.focus();
   }
 
   function toggleFavorite(id) {
@@ -356,7 +399,7 @@
   function copyPoem(id) {
     var p = BY_ID.get(String(id));
     if (!p) return;
-    var text = p.title + '\n' + p.author + '\n\n' + bodyText(p);
+    var text = p.title + '\n' + p.author + '\n\n' + pairedBodyText(p);
     function fallback() {
       try {
         var ta = document.createElement('textarea');
@@ -432,6 +475,9 @@
       var card = e.target.closest('.ts-card');
       if (card && !e.target.closest('button')) { e.preventDefault(); openDetail(card.getAttribute('data-id')); }
     });
+    $('#tsAnalysis').addEventListener('click', function (e) {
+      if (e.target.closest('[data-ts-analysis-close]')) { closeAnalysis(); }
+    });
     $('#tsDetail').addEventListener('click', function (e) {
       if (e.target.closest('[data-ts-close]')) { closeDetail(); return; }
       var btn = e.target.closest('[data-ts-act]');
@@ -440,7 +486,7 @@
       if (act === 'copy') copyPoem(state.detailId);
       else if (act === 'fav') toggleFavorite(state.detailId);
       else if (act === 'play') playRecording(state.detailId);
-      else if (act === 'analyze') toast('这首唐诗的解析内容正在整理中，稍后再来查看。');
+      else if (act === 'analyze') openAnalysis(state.detailId);
       else if (act === 'prev' || act === 'next') {
         var idx = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
         var np = act === 'prev' ? state.detailList[idx - 1] : state.detailList[idx + 1];
@@ -448,6 +494,11 @@
       }
     });
     document.addEventListener('keydown', function (e) {
+      var analysisModal = $('#tsAnalysis');
+      if (analysisModal && !analysisModal.hidden) {
+        if (e.key === 'Escape') closeAnalysis();
+        return;
+      }
       var modal = $('#tsDetail');
       if (!modal || modal.hidden) return;
       if (e.key === 'Escape') closeDetail();

@@ -8,7 +8,7 @@
 <meta name="description" content="冰雪诗词 · 唐诗三百首：收录 320 首唐诗，按诗体、诗人、诗号、题目与诗句检索。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="assets/seal.svg">
-<link rel="stylesheet" href="assets/tangshi.css">
+<link rel="stylesheet" href="assets/tangshi.css?v=9">
 </head>
 <body>
 <header class="ts-header">
@@ -100,9 +100,18 @@
   </div>
 </div>
 
+<div class="ts-modal-root" id="tsAnalysis" hidden>
+  <div class="ts-modal-backdrop" data-ts-analysis-close></div>
+  <div class="ts-modal ts-analysis-modal" role="dialog" aria-modal="true" aria-labelledby="tsAnalysisTitle">
+    <button type="button" class="ts-modal-close" data-ts-analysis-close aria-label="关闭">✕</button>
+    <div class="ts-modal-scroll" id="tsAnalysisBody"></div>
+  </div>
+</div>
+
 <div class="ts-toast" id="tsToast" role="status" aria-live="polite"></div>
 
 <script src="data/tangshi.js"></script>
-<script src="assets/tangshi.js"></script>
+<script src="data/tangshi_analysis.js?v=9"></script>
+<script src="assets/tangshi.js?v=9"></script>
 </body>
 </html>
