@@ -563,7 +563,7 @@
     }
     var more = $('#loadMoreBtn');
     more.hidden = filtered.length <= state.visible;
-    more.textContent = '再看 ' + Math.min(PAGE_SIZE, filtered.length - state.visible) + ' 首';
+    more.textContent = '再看 ' + Math.min(PAGE_SIZE, Math.max(0, filtered.length - state.visible)) + ' 首';
   }
 
   function renderAll() {
@@ -627,7 +627,7 @@
   }
 
   function anyModalOpen() {
-    return ['#poemModal', '#editModal', '#analysisModal', '#shareModal', '#aiModal', '#talkModal'].some(function (sel) {
+    return ['#poemModal', '#editModal', '#analysisModal', '#shareModal', '#aiModal', '#quizModal', '#talkModal'].some(function (sel) {
       var m = $(sel);
       return m && !m.hidden;
     });
@@ -790,6 +790,11 @@
       '</div>';
   }
 
+  function editModalVisible() {
+    var m = $('#editModal');
+    return !!(m && !m.hidden);
+  }
+
   function doEditAuth() {
     if (state.editBusy) return;
     var inp = $('#editTokenInput');
@@ -799,18 +804,19 @@
     state.editError = '';
     window.BXBridge.editAuth(token).then(function (res) {
       state.editBusy = false;
-      if (!res || !res.ok) { state.editError = (res && res.error) || '口令不正确'; renderEditModal(); return; }
+      if (!res || !res.ok) { state.editError = (res && res.error) || '口令不正确'; if (editModalVisible()) renderEditModal(); return; }
       state.editToken = token;
       setEditToken(token);
       state.editStep = 'form';
       state.editError = '';
+      if (!editModalVisible()) return;
       renderEditModal();
       var t = $('#editTitleInput');
       if (t) t.focus();
     }).catch(function (err) {
       state.editBusy = false;
       state.editError = '网络异常：' + (err && err.message ? err.message : '请稍后再试');
-      renderEditModal();
+      if (editModalVisible()) renderEditModal();
     });
   }
 
@@ -830,7 +836,7 @@
       if (!res || !res.ok) {
         if (res && res._status === 401) { state.editStep = 'auth'; state.editError = '口令已失效，请重新输入编辑口令'; }
         else state.editError = (res && res.error) || '保存失败';
-        renderEditModal();
+        if (editModalVisible()) renderEditModal();
         return;
       }
       state.editsMap.set(id, { title: title, date: date, body: body });
@@ -850,7 +856,7 @@
     }).catch(function (err) {
       state.editBusy = false;
       state.editError = '网络异常：' + (err && err.message ? err.message : '保存失败');
-      renderEditModal();
+      if (editModalVisible()) renderEditModal();
     });
   }
 
@@ -864,18 +870,18 @@
     state.editPwdError = '';
     window.BXBridge.changeEditPassword(state.editToken, pwd).then(function (res) {
       state.editBusy = false;
-      if (!res || !res.ok) { state.editPwdError = (res && res.error) || '修改口令失败'; renderEditModal(); return; }
+      if (!res || !res.ok) { state.editPwdError = (res && res.error) || '修改口令失败'; if (editModalVisible()) renderEditModal(); return; }
       state.editToken = pwd;
       setEditToken(pwd);
       state.editPwdOpen = false;
       state.editPwdError = '';
       state.editError = '';
-      renderEditModal();
+      if (editModalVisible()) renderEditModal();
       toast('编辑口令已修改');
     }).catch(function (err) {
       state.editBusy = false;
       state.editPwdError = '网络异常：' + (err && err.message ? err.message : '修改失败');
-      renderEditModal();
+      if (editModalVisible()) renderEditModal();
     });
   }
 

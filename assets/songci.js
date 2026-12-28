@@ -78,7 +78,7 @@
     return AUDIO_BASES.map(function (base) { return base + '/songci/' + enc + '_poem.mp3'; });
   }
 
-  function applyFilters() {
+  function applyFilters(keepVisible) {
     var q = state.query.trim().toLowerCase();
     var qnum = /^\d+$/.test(q) ? parseInt(q, 10) : null;
     state.filtered = POEMS.filter(function (p) {
@@ -100,7 +100,7 @@
       }
       return parseInt(a.id, 10) - parseInt(b.id, 10);
     });
-    state.visible = PAGE;
+    if (!keepVisible) state.visible = PAGE;
   }
 
   function renderStats() {
@@ -207,12 +207,13 @@
     grid.innerHTML = slice.map(cardHtml).join('');
     if (more) {
       more.hidden = state.visible >= total;
-      more.textContent = '再显示 ' + Math.min(PAGE, total - state.visible) + ' 首（还剩 ' + (total - state.visible) + ' 首）';
+      var remain = Math.max(0, total - state.visible);
+      more.textContent = '再显示 ' + Math.min(PAGE, remain) + ' 首（还剩 ' + remain + ' 首）';
     }
   }
 
-  function renderAll() {
-    applyFilters();
+  function renderAll(keepVisible) {
+    applyFilters(keepVisible);
     renderTuneChips();
     renderTuneIndex();
     renderAuthorChips();
@@ -393,7 +394,7 @@
     if (state.favorites.has(id)) { state.favorites.delete(id); toast('已取消收藏'); }
     else { state.favorites.add(id); toast('已收藏'); }
     saveFavs();
-    renderAll();
+    renderAll(true);
     if (state.detailId === id) renderDetail();
   }
 
@@ -522,10 +523,10 @@
       if (e.key === 'Escape') closeDetail();
       else if (e.key === 'ArrowLeft' && state.detailList.length) {
         var idx = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
-        if (idx > 0) { stopDetailAudio(); state.detailId = state.detailList[idx - 1].id; renderDetail(); }
+        if (idx > 0) { stopDetailAudio(); state.detailId = state.detailList[idx - 1].id; renderDetail(); try { history.replaceState(null, '', '#' + state.detailId); } catch (e2) {} }
       } else if (e.key === 'ArrowRight' && state.detailList.length) {
         var idx2 = state.detailList.findIndex(function (x) { return x.id === state.detailId; });
-        if (idx2 >= 0 && idx2 < state.detailList.length - 1) { stopDetailAudio(); state.detailId = state.detailList[idx2 + 1].id; renderDetail(); }
+        if (idx2 >= 0 && idx2 < state.detailList.length - 1) { stopDetailAudio(); state.detailId = state.detailList[idx2 + 1].id; renderDetail(); try { history.replaceState(null, '', '#' + state.detailId); } catch (e2) {} }
       }
     });
   }

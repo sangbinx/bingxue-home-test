@@ -108,6 +108,7 @@
     total: 0,
     hasMore: false,
     loading: false,
+    feedToken: 0,
     pending: newPending(),
     expanded: {},
     comments: {},
@@ -324,7 +325,8 @@
   }
 
   function loadFeed(reset, done) {
-    if (state.loading) { if (done) done(); return; }
+    if (!reset && state.loading) { if (done) done(); return; }
+    var token = ++state.feedToken;
     state.loading = true;
     if (reset) { state.offset = 0; state.items = []; state.total = 0; state.hasMore = false; }
     var feed = document.getElementById('talkFeed');
@@ -335,6 +337,7 @@
     if (state.poemFilter.id) params.push('poem_id=' + encodeURIComponent(state.poemFilter.id));
     if (state.tag) params.push('tag=' + encodeURIComponent(state.tag));
     api('/api/posts?' + params.join('&')).then(function (res) {
+      if (token !== state.feedToken) return;
       state.loading = false;
       if (!res.ok) {
         if (feed) feed.innerHTML = '<div class="talk-empty">加载失败：' + esc(res.error || '请稍后再试') + '</div>';
@@ -349,6 +352,7 @@
       renderFeed();
       if (done) done();
     }).catch(function (err) {
+      if (token !== state.feedToken) return;
       state.loading = false;
       if (feed) feed.innerHTML = '<div class="talk-empty">网络开小差：' + esc(err && err.message ? err.message : '加载失败') + '</div>';
       if (done) done();
@@ -520,6 +524,10 @@
       api('/api/posts/' + postId + '/comments').then(function (r2) {
         if (r2.ok) state.comments[postId] = { loading: false, loaded: true, items: r2.items || [] };
         renderFeed();
+      }).catch(function (err) {
+        state.comments[postId] = { loading: false, loaded: true, items: [] };
+        renderFeed();
+        toast('评论加载失败：' + (err && err.message ? err.message : '网络异常'));
       });
     }).catch(function (err) { toast('网络异常：' + (err && err.message ? err.message : '评论失败')); });
   }
@@ -983,6 +991,7 @@
     if (state.lightbox) closeLightbox();
     hideReportBox();
     state.open = false;
+    state.feedToken += 1;
     modal.hidden = true;
     modal.innerHTML = '';
     state.items = [];
@@ -1132,6 +1141,7 @@
       var remain = MAX_IMAGES - state.pending.images.length;
       if (remain <= 0) { toast('最多上传 ' + MAX_IMAGES + ' 张图片'); return; }
       if (files.length > remain) { toast('最多上传 ' + MAX_IMAGES + ' 张图片，只保留前 ' + remain + ' 张'); files = files.slice(0, remain); }
+      var pendingRef = state.pending;
       Promise.all(files.map(function (f) {
         return compressImage(f).then(function (blob) {
           return { blob: blob, url: URL.createObjectURL(blob) };
@@ -1140,6 +1150,10 @@
           return null;
         });
       })).then(function (results) {
+        if (!state.open || state.pending !== pendingRef) {
+          results.forEach(function (r) { if (r) { try { URL.revokeObjectURL(r.url); } catch (e) {} } });
+          return;
+        }
         results.forEach(function (r) { if (r) state.pending.images.push(r); });
         updatePreviews();
       });
@@ -1208,6 +1222,8 @@
     state.admin.tab = 'pending';
     state.admin.replyOpen = 0;
     state.admin.error = '';
+    state.admin.pwdOpen = false;
+    state.admin.pwdError = '';
     state.admin.data = null;
     modal.innerHTML = shellHtml();
     modal.hidden = false;

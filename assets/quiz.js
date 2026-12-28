@@ -24,7 +24,8 @@
     loading: false,
     finished: false,
     totalHint: 0,
-    best: null
+    best: null,
+    openToken: 0
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -256,6 +257,7 @@
   function closeQuiz() {
     var modal = modalEl();
     if (!modal || modal.hidden) return;
+    state.openToken += 1;
     stopSpeech();
     modal.hidden = true;
     modal.innerHTML = '';
@@ -426,6 +428,7 @@
   function openQuiz() {
     var modal = modalEl();
     if (!modal) return;
+    var token = ++state.openToken;
     modal.hidden = false;
     document.body.classList.add('modal-open');
     if (state.questions.length) {
@@ -434,6 +437,7 @@
     }
     renderLoading();
     loadData().then(function (raw) {
+      if (token !== state.openToken || modal.hidden) return;
       var qs = normalize(raw);
       if (!qs.length) throw new Error('empty');
       state.raw = raw;
@@ -441,6 +445,7 @@
       state.totalHint = qs.length;
       startRound();
     }).catch(function () {
+      if (token !== state.openToken || modal.hidden) return;
       renderError();
     });
   }

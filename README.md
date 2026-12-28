@@ -349,3 +349,46 @@
 - 线上（https://test.bingxue2026.com/，commit b7bf919 部署后实测）通过 ok:true、errors []：与本地结果一致（唐诗/宋词初始空块 display:none、24 首可连续加载、无结果才显示空块且可清除恢复；宋词 280 条赏析 001–280，#280《念奴娇》张孝祥与 #021 均无占位；词牌/词人筛选行桌面与手机 390 布局一致、手机无横向溢出）。
 - 截图：视频制作/_cache/home_r12_tangshi_desktop.png、home_r12_songci_desktop.png、home_r12_songci_mobile.png、home_r12_tangshi_mobile.png。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析/*.txt 均未改动。
+
+## 第十三轮（2026-12-28）：改造版首页全面审查三遍 + 修正小问题
+
+### 用户要求（m20149）
+- 把整个改造版网页文件从头到尾逐行认真审查三遍；
+- 连同第十二轮发现的 songci.css 畸形 CSS 一并解决；
+- 过程中再发现类似小问题一并解决；涉及功能改变或大版面调整的大问题必须先汇报、等同意再改。
+
+### 审查方式
+- 第一遍：逐行读完 首页改造测试版/ 下全部前端文件与配置：index.html、tangshi.html、songci.html、assets/{app.js,bridge.js,quiz.js,talk.js,tangshi.js,songci.js,style.css,tangshi.css,songci.css,seal.svg}、data/*.js（数据文件做结构与字段抽检）、talkworker/src/index.js、talkworker/schema.sql、poem-edit-worker/src/index.js、wrangler.toml、_headers、.assetsignore、robots.txt、README.md。
+- 第二遍：逐行复读全部 JS 与 HTML/弹窗标记，核对数据字段与事件绑定（如 #navChallenge 的 click 绑定、songci poems.title 即词牌名、两站弹窗 data-* 属性）。
+- 第三遍：对照全部修改点与关联代码（modal 状态、异步竞态、分页/收藏、hash 同步、CSS 生效）复核，并用自动化脚本回归。
+
+### 小问题修复（已改）
+- assets/songci.css:196 畸形选择器：`.sc-card[data-genre=" 宋词]{--accent:#b23a2e;--tint:#fff3ef}` → `.sc-card[data-genre="宋词"]{--accent:#b23a2e;--tint:#fff3ef}`（宋词卡片恢复红色强调 #b23a2e / 暖底 #fff3ef）。
+- assets/app.js：
+  - 「再看 N 首」按钮文案用 Math.max(0, filtered.length - state.visible) 防止负数；
+  - anyModalOpen() 列表补 '#quizModal'，避免其他弹窗关闭时把挑战弹窗的 modal-open 去掉；
+  - 新增 editModalVisible()，doEditAuth / doEditSave / doChangeEditPassword 回调在弹窗已关闭时不再调用 renderEditModal / focus（doEditSave 成功的云端更新、localStorage、renderAll、toast 仍照常执行）。
+- assets/quiz.js：state 加 openToken；closeQuiz 递增；openQuiz 的 loadData().then/catch 首行判断 `token !== state.openToken || modal.hidden` 直接返回，修复关闭后仍抽题并自动播报的问题。
+- assets/talk.js：
+  - loadFeed 改请求 token 机制（reset 可抢占、旧响应丢弃），closeModal 递增 feedToken；修复切换 scope/sort/tag 时旧请求覆盖新筛选结果、关弹窗后仍渲染的问题；
+  - sendComment 第二段评论加载补 .catch；
+  - open() 重置 state.admin.pwdOpen / pwdError；
+  - onModalChange 图片压缩 Promise 在弹窗关闭或 pending 被替换后 revoke 并放弃写入。
+- assets/tangshi.js、assets/songci.js：
+  - applyFilters(keepVisible) / renderAll(keepVisible)：toggleFavorite 重渲染时保留已加载页数不再缩回 24 首；
+  - 「再显示 N 首（还剩 M 首）」文案用 Math.max(0, ...) 防负数；
+  - 详情键盘 ←/→ 切首时同步 history.replaceState('#'+id)，与按钮行为一致。
+- 版本号升级：index.html（app.js?v=11、quiz.js?v=9、talk.js?v=9）；tangshi.html（tangshi.js?v=10）；songci.html（songci.css?v=4、songci.js?v=4）。
+
+### 备份与测试
+- 备份：视频制作/_cache/首页改造测试版_备份_第十三轮_20261228/（改动前 index.html、tangshi.html、songci.html、assets/app.js、quiz.js、talk.js、tangshi.js、songci.js、songci.css、tangshi.css、style.css、README.md）。
+- 测试脚本：视频制作/_cache/_test_home_round13.mjs（本地 8775 静态服务 + 无头 Edge 9223 profile _edge_r13_profile；BASE 环境变量切线上）。
+- 本地结果 ok:true、errors []：挑战弹窗打开即关闭后 800ms hidden 且 innerHTML 为空、重开有题、Esc 关闭；诗词编辑弹窗打开/Esc 关闭；唐诗与宋词初始 24、再显示两次到 72、点收藏仍 72、再显示文案「再显示 24 首（还剩 248 首）」、详情 ArrowRight 后 hash #001→#002；宋词卡片 --accent = #b23a2e；手机 390×844 三页横向溢出 0。
+
+### 遗留观察（未改，涉及功能/加固，需用户决定）
+- 分享卡片超长正文（编辑正文上限 12000 字）字号下限 15px，极端长文可能超出 1080×1440 画布。
+- talkworker 上传仅按客户端 file.type 校验类型（未校验文件头/魔数）。
+- poem-edit-worker 与 talkworker 的改口令/鉴权接口没有限流。
+- talkworker adminData 的 includeAll 参数未使用；举报接口无去重/限流。
+- 唐诗 copyPoem 采用两句一行文本（与详情展示一致，设计如此）。
+- 未提交部署前的 git HEAD 为 4e31987（测试版仓库），主站/诗词馆/源文件均未触碰。

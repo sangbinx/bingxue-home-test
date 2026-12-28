@@ -193,4 +193,4 @@ button{font-family:inherit}
 }
 
 /* Songci accent */
-.sc-card[data-genre=" 宋词]{--accent:#b23a2e;--tint:#fff3ef}
+.sc-card[data-genre="宋词"]{--accent:#b23a2e;--tint:#fff3ef}
