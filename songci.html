@@ -8,7 +8,7 @@
 <meta name="description" content="冰雪诗词 · 宋词三百首：收录 280 首宋词，按词牌、词人、词号与词句检索。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="assets/seal.svg">
-<link rel="stylesheet" href="assets/songci.css?v=1">
+<link rel="stylesheet" href="assets/songci.css?v=2">
 </head>
 <body>
 <header class="sc-header">
@@ -90,7 +90,7 @@
 <footer class="sc-footer">
   <div class="sc-wrap">
     <div>冰雪诗词 · 宋词三百首数字读本</div>
-    <div class="sc-footer-sub">词作原文来自工作区《宋词三百首.txt》（共 280 首），保留原文字形，未作改写；赏析内容后续整理中。</div>
+    <div class="sc-footer-sub">词作原文来自工作区《宋词三百首.txt》（共 280 首），保留原文字形，未作改写；赏析内容分批整理中（首批 20 首已上线）。</div>
   </div>
 </footer>
 
@@ -102,9 +102,18 @@
   </div>
 </div>
 
+<div class="sc-modal-root" id="scAnalysis" hidden>
+  <div class="sc-modal-backdrop" data-sc-analysis-close></div>
+  <div class="sc-modal sc-analysis-modal" role="dialog" aria-modal="true" aria-labelledby="scAnalysisTitle">
+    <button type="button" class="sc-modal-close" data-sc-analysis-close aria-label="关闭">✕</button>
+    <div class="sc-modal-scroll" id="scAnalysisBody"></div>
+  </div>
+</div>
+
 <div class="sc-toast" id="scToast" role="status" aria-live="polite"></div>
 
 <script src="data/songci.js"></script>
-<script src="assets/songci.js?v=1"></script>
+<script src="data/songci_analysis.js?v=1"></script>
+<script src="assets/songci.js?v=2"></script>
 </body>
 </html>

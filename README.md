@@ -289,3 +289,34 @@
 - 截图：视频制作/_cache/home_r10_songci_authors.png、home_r10_songci_detail.png、home_r10_songci_mobile_detail.png、home_r10_songci_mobile_list.png。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 原文均未改动。
 
+
+## 第十一轮（2026-12-28）：宋词三百首赏析接入（首批 20 首）
+
+### 用户要求
+- 先把工作区现有的 20 首宋词赏析接入上线，跑通完整流程；剩余 260 首以后补传文件再统一重跑。
+
+### 数据与决策
+- 源目录 宋词三百首_赏析/（只读）现有 001–020 共 20 个 txt；每篇结构：首行编号+标题、第二行作者、空行、四段【创作背景】【名句与难词】【意象与意境】【作者心怀】、空行、`—— 原词 ——` 及原词。
+- 比对 首页改造测试版/data/songci.js：20 篇的编号、标题、作者与现有宋词数据 20/20 一致。
+- 解析只取四段赏析文字（去掉开头编号/标题/作者行与末尾原词段），原文继续用 data/songci.js 的正文展示，避免重复；赏析弹窗比照唐诗：顶部 meta「第 N 首 · 宋词 · 宋词三百首」+ 标题 + 作者 + 「原文」区（一行一句）+「赏析」区（多行保留四段换段）+「← 返回原文」按钮；没有赏析的 021–280 显示占位「这首宋词的解析内容正在整理中，稍后再来查看。」。
+- 交互：Esc 先关赏析再关详情；返回按钮/遮罩/关闭叉只关赏析并回焦点到详情「赏解析」；关闭详情同时关闭赏析。
+
+### 改动
+- 新增 视频制作/_cache/build_songci_analysis.mjs（读 宋词三百首_赏析/*.txt，校验编号三位数字、`—— 原词 ——` 分隔、四段标题齐全、去重，生成 data/songci_analysis.js 为 window.BX_SONGCI_ANALYSIS = { "001": "...", ... }；当前 20 条 001–020，14703 字节）。
+- 新增 首页改造测试版/data/songci_analysis.js（window.BX_SONGCI_ANALYSIS，20 条）。
+- 首页改造测试版/songci.html：新增 #scAnalysis 弹窗（跟唐诗 #tsAnalysis 同结构），加载 data/songci_analysis.js?v=1、assets/songci.js?v=2、assets/songci.css?v=2；页脚注明「赏析内容分批整理中（首批 20 首已上线）」。
+- 首页改造测试版/assets/songci.js：state 加 analysisId；新增 renderAnalysis/openAnalysis/closeAnalysis；赏解析由占位 toast 改为打开 #scAnalysis；closeDetail 调 closeAnalysis；Esc/方向键优先处理赏析弹窗。
+- 首页改造测试版/assets/songci.css：沿用第十轮已随 tangshi.css 带入的 .sc-analysis-label/.sc-analysis-poem/.sc-analysis-text/.sc-analysis-actions（仅升版本号）。
+- 备份：视频制作/_cache/首页改造测试版_备份_第十一轮_20261228/（songci.html、assets/songci.js、assets/songci.css、README.md）。
+
+### 第十一轮验证（2026-12-28）
+- Node --check assets/songci.js 通过。
+- 本地 Edge 9222 + 8770 CDP 测试 视频制作/_cache/_test_home_round11.mjs exit 0、errors []：
+  - window.BX_SONGCI_ANALYSIS 20 条，001–020，001 文本 237 字符。
+  - 桌面 001《湘春夜月》黄孝迈：meta「第 001 首 | 宋词 | 宋词三百首」，原文 9 句显示 9 行且与 data 一致，赏析四段【创作背景】【名句与难词】【意象与意境】【作者心怀】齐全，无「原词」重复段，有「← 返回原文」按钮。
+  - 点返回按钮：赏析关闭、详情仍开；再开赏析按 Esc：先关赏析详情仍在，再按 Esc 关详情。
+  - #020《临江仙》晏几道有赏析（含【作者心怀】）；#021《蝶恋花》无数据，显示占位「这首宋词的解析内容正在整理中，稍后再来查看。」。
+  - 手机 390×844：001 赏析无横向溢出（overflow 0），赏析 15px/28.5px，弹窗宽 390。
+- 截图：视频制作/_cache/home_r11_songci_analysis.png、home_r11_songci_analysis_mobile.png。
+- 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析/*.txt 均未改动。
+
