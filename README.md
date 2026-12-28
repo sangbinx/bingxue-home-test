@@ -255,3 +255,37 @@
 - 备份：视频制作/_cache/首页改造测试版_备份_第九轮_20261228/。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、唐诗三百首.txt、唐诗三百首解析/*.txt 均未改动。
 
+## 第十轮（2026-12-28）：宋词三百首页面与录音
+
+### 用户要求
+- 已把《宋词三百首.txt》放入工作区，参照唐诗三百首完善文字展示与听录音；赏解析下一轮再做。
+
+### 数据与决策
+- 源文件 宋词三百首.txt（只读）：实际收录 **280 首**（编号 001–280，连续），83 位词人、167 个词牌；页面如实显示 280 首，并注明来源。
+- 宋词正文每行是长短不一的词句，详情/卡片/复制统一「一行一句」保留原文（不套用唐诗两句一行，避免长句拼接超长行）；复制格式同唐诗：标题\n作者\n\n正文。
+- 赏解析本轮为占位提示：「这首宋词的解析内容正在整理中，稍后再来查看。」
+
+### 改动
+- 新增 首页改造测试版/songci.html（宋词三百首页面：搜索、词牌筛选、词人筛选、排序、收藏、随机、卡片列表每页 24、详情弹窗、听录音、复制全文、赏解析占位、hash 深链）。
+- 新增 首页改造测试版/data/songci.js（由 视频制作/_cache/build_songci_data.mjs 解析 宋词三百首.txt 生成，window.BX_SONGCI：source/total 280/authorCount 83/tuneCount 167/genres/authors/tunes/poems；约 171KB）。
+- 新增 首页改造测试版/assets/songci.js（与唐诗页同体验：词牌/词人 chips 各显示前 10 + 「全部词牌（167）」「全部词人（83）」可展开索引、初始隐藏、选后收起；AUDIO_BASES 自定义域优先、r2.dev 回退，录音路径 /songci/<id>_poem.mp3；播放防串音、切首自动停止；收藏 key bx_songci_favorites_v1）。
+- 首页改造测试版/assets/songci.css（以 tangshi.css 的 ts-/ts 前缀改为 sc-/sc 生成，追加宋词卡片配色 --accent:#b23a2e;--tint:#fff3ef）。
+- 首页改造测试版/assets/app.js：FEATURES 中 songci 去掉 comingSoon，desc 改「280 首 · 83 位词人 · 按词牌与作者检索」；openFeature songci 改为跳转 songci.html（原 toast 占位删除）。
+- 首页改造测试版/index.html：assets/app.js?v=8 升为 ?v=10。
+- 录音：视频制作/_cache/gen_songci_audio.py（edge-tts zh-CN-XiaoxiaoNeural rate -5%，文本「《标题》，作者。」+正文按行 \n 拼接）生成 280 个 MP3 到 视频制作/_cache/songci_audio/songci/<id>_poem.mp3 + 视频制作/_cache/songci_audio_manifest.jsonl；视频制作/_cache/upload_songci_audio.py 上传 R2 前缀 songci/，280/280 成功（Content-Type audio/mpeg）。
+- 备份：视频制作/_cache/首页改造测试版_备份_第十轮_20261228/（index.html、assets/app.js、README.md）。
+
+### 第十轮验证（2026-12-28）
+- Node --check assets/songci.js、data/songci.js、assets/app.js 通过。
+- 音频双域抽查（Range 0-1023）：https://audio.bingxue2026.com/songci/001_poem.mp3、.../280_poem.mp3 与 r2.dev 对应地址均 HTTP 206、audio/mpeg。
+- 本地 Edge 9222 + 8770 CDP 测试 视频制作/_cache/_test_home_round10.mjs exit 0、errors []：
+  - 首页服务卡「宋词300首」desc「280 首 · 83 位词人 · 按词牌与作者检索」，点击跳转 /songci.html。
+  - 页面数据 280 首/83 词人/167 词牌；统计「280 首 83 位词人 167 个词牌」；初始显示 24 张卡片，找到 280 首（已显示 24 首）；搜索占位「按词号 1–280、词牌、作者或词句搜索…」。
+  - #scAuthorIndex / #scTuneIndex 初始 hidden 且 display:none；点「全部词人（83）」展开 grid 83 项，选吴文英索引收起、找到 25 首；点「全部词牌（167）」展开 167 项，选贺新郎索引收起、找到 9 首。
+  - 搜索「苏轼」找到 10 首，作者均为苏轼；001《湘春夜月》黄孝迈正文 9 句显示 9 行（一行一句）、meta「第 001 首 | 宋词 | 宋词三百首」、按钮顺序 ▶听录音/赏解析/复制全文/♡收藏/上一首/下一首。
+  - 复制正文 9 行与原文数组完全一致；赏解析显示占位 toast「这首宋词的解析内容正在整理中，稍后再来查看。」且不打开赏析弹窗。
+  - 001 听录音按钮变「⏸ 暂停」（audio.bingxue2026.com/songci/001_poem.mp3 真实播放）；点下一首切到 002《瑞鹤仙》并停止播放（按钮回到 ▶ 听录音，hash #002）。
+  - 手机 390×844：直达 #280《念奴娇》张孝祥正文 8 句显示 8 行、无横向溢出（overflow 0）；听录音变 ⏸ 暂停；列表无横向溢出。
+- 截图：视频制作/_cache/home_r10_songci_authors.png、home_r10_songci_detail.png、home_r10_songci_mobile_detail.png、home_r10_songci_mobile_list.png。
+- 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 原文均未改动。
+
