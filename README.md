@@ -391,4 +391,5 @@
 - poem-edit-worker 与 talkworker 的改口令/鉴权接口没有限流。
 - talkworker adminData 的 includeAll 参数未使用；举报接口无去重/限流。
 - 唐诗 copyPoem 采用两句一行文本（与详情展示一致，设计如此）。
-- 未提交部署前的 git HEAD 为 4e31987（测试版仓库），主站/诗词馆/源文件均未触碰。
+- 已提交 9591fcc 并 push origin main，Cloudflare 自动部署后线上 https://test.bingxue2026.com/ 用 BASE=https://test.bingxue2026.com/ 跑 _test_home_round13.mjs 通过 ok:true、errors []（结果与本地一致：quiz 关闭/重开/Esc、编辑弹窗、唐诗宋词 24→72→收藏仍 72、更多文案、方向键 hash #001→#002、宋词卡 #b23a2e、手机三页无溢出）。
+- 主站/诗词馆/诗词网站.py/冰雪诗词_规范格式.txt/宋词三百首.txt/宋词三百首_赏析/*.txt 均未触碰。
