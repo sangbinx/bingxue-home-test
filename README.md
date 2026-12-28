@@ -393,3 +393,34 @@
 - 唐诗 copyPoem 采用两句一行文本（与详情展示一致，设计如此）。
 - 已提交 9591fcc 并 push origin main，Cloudflare 自动部署后线上 https://test.bingxue2026.com/ 用 BASE=https://test.bingxue2026.com/ 跑 _test_home_round13.mjs 通过 ok:true、errors []（结果与本地一致：quiz 关闭/重开/Esc、编辑弹窗、唐诗宋词 24→72→收藏仍 72、更多文案、方向键 hash #001→#002、宋词卡 #b23a2e、手机三页无溢出）。
 - 主站/诗词馆/诗词网站.py/冰雪诗词_规范格式.txt/宋词三百首.txt/宋词三百首_赏析/*.txt 均未触碰。
+
+## 第十四轮（2026-12-28）：改进第十三轮遗留的第 1-4 个大问题（第 5 个不改）
+
+### 用户要求（m20436）
+- 第十三轮发现的 5 个较大问题中，第 5 个（唐诗复制两句一行）不改；
+- 第 1-4 个按建议加以改进。
+
+### 改动
+- 分享卡片超长正文（首页改造测试版/assets/app.js drawShareCard）：
+  - 正文字号下限由 15 提到 minFontSize=18；最小字号仍放不下时（totalH > bodyH=770），按行高累加保留能放下的节选，去掉尾部空行，追加提示行「……（篇幅较长，仅展示节选，全文见网站）」（灰色 #7a857c），不再溢出 bodyBottom=1150 到页脚印章/slogan 区。
+  - 首页改造测试版/index.html 升级 app.js?v=12。
+- talkworker 上传魔数校验（talkworker/src/index.js handleUpload）：
+  - kind 只接受 image/audio；按上限先做 413；
+  - 声明类型白名单归一化（image/jpg|pjpeg→jpeg；audio/x-m4a|m4a→mp4；audio/mp3→mpeg；x-wav|wave|vnd.wave→wav）；
+  - 读取字节后按文件头识别 jpg/png/gif/webp 与 wav/ogg/webm/mp4(m4a)/mp3，识别失败或与声明不一致返回 400；
+  - R2 对象 key 扩展名与 httpMetadata.contentType 一律用嗅探结果。
+- 两个 Worker 鉴权失败限流：
+  - 常量 AUTH_WINDOW_MS=10 分钟、AUTH_MAX_FAILS=8；
+  - talkworker 复用 rates 表 action='admin_fail'（按 CF-Connecting-IP）：/api/admin/* 先查 isAuthBlocked，失败且带了 token 才 recordAuthFailure；缺 token 不计数；超限返回 429「口令尝试次数过多，请稍后再试」；
+  - poem-edit-worker 新增 auth_failures 表（首次失败时 CREATE TABLE IF NOT EXISTS + 索引，waitUntil 清理 7 天前记录）；authenticate() 无 Authorization 401 不计数，8 次失败后 429 且带 Retry-After: 600；GET /auth 与 POST/DELETE /edit 均走新鉴权；
+  - 单测覆盖了「被封 IP 即使带正确口令仍 429，其他 IP 正确口令 200」。
+- 举报去重限流 + adminData：talkworker createReport 先去重（同 target_type+target_id+client_id+status='open' 返回 200 幂等提示且不 +report_count）；再按 client_id（匿名按 ip:）限流（10 分钟 3 次、24 小时 20 次，复用 rates 表 action='report'）；adminData(env, origin) 去掉未使用的 includeAll 参数。
+- 第 5 个问题（唐诗 copyPoem 两句一行）按要求未改。
+
+### 验证
+- Worker 单测：视频制作/_cache/_test_workers_round14.mjs，36 条断言全部通过（ok:true）：上传 12 种类型/别名嗅探、假 png 拒绝、声明/内容不一致拒绝、未知 kind 拒绝、超 8MB 图 413；admin 缺 token 不计数、8 次错 401、第 9 次 429、被封 IP 正确口令仍 429、其他 IP 200；举报首次成功、重复幂等不增计数、不同 client 增计数、10 分钟第 4 次 429、匿名按 IP 限流、不存在目标 404；poem-edit 缺 auth 401 不计数、公开 GET 200、8 次错后 429+Retry-After=600、被封 IP 正确口令 429、其他 IP 200、change-password 错口令计数。
+- 分享卡片长文浏览器测试：视频制作/_cache/_test_home_round14.mjs（本地 8776 + 无头 Edge 9226 profile _edge_r14_profile；拦截 poem-edit fetch 注入 12000 字正文）ok:true、errors []：1080×1440；长文用例页脚区（y 1150..1235）深色像素 0，正文区有字，出现灰色节选提示；截图 视频制作/_cache/home_r14_share_long.png、home_r14_share_normal.png（人工确认提示行与页脚不重叠）。
+- 本地回归：_test_home_round13.mjs 通过 ok:true、errors []（挑战弹窗/编辑弹窗/唐诗宋词加载收藏/手机三页无溢出）。
+- 线上：两个 Worker 已部署（bingxue-talk-api 版本 65e865f9-f52c-4d61-b983-9e7ef38dc779；poem-edit-worker 版本 4f9b12f7-be75-4786-a8c4-e62fb9bee631）；验证 poem-edit GET / 200、GET /auth 无口令 401「缺少编辑口令」、talk-api /api/health 200、/api/admin/data 无 token 401、/api/posts 200。
+- 未触碰主站/诗词馆/诗词网站.py/冰雪诗词_规范格式.txt/宋词三百首.txt/宋词三百首_赏析/*.txt。
+

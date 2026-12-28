@@ -1115,10 +1115,11 @@
         var bodyH = bodyBottom - bodyTop;
         var serif = '"KaiTi","KaiTi_GB2312","STKaiti","Songti SC","SimSun",serif';
         var fontSize = 46;
+        var minFontSize = 18;
         var lineFactor = 1.85;
         var wrapped = [];
         var totalH = 0;
-        while (fontSize >= 15) {
+        while (true) {
           ctx.font = '500 ' + fontSize + 'px ' + serif;
           wrapped = [];
           rawLines.forEach(function (line) {
@@ -1127,15 +1128,35 @@
           });
           totalH = 0;
           wrapped.forEach(function (item) { totalH += item.blank ? fontSize * 0.9 : fontSize * lineFactor; });
-          if (totalH <= bodyH || fontSize === 15) break;
+          if (totalH <= bodyH || fontSize <= minFontSize) break;
           fontSize -= 1;
+        }
+        if (totalH > bodyH) {
+          // 正文极长、最小字号仍放不下时，改为节选并注明，保证不溢出到页脚区
+          var reserve = fontSize * lineFactor;
+          var kept = [];
+          var used = 0;
+          for (var wi = 0; wi < wrapped.length; wi++) {
+            var wItem = wrapped[wi];
+            var wH = wItem.blank ? fontSize * 0.9 : fontSize * lineFactor;
+            if (used + wH + reserve > bodyH) break;
+            kept.push(wItem);
+            used += wH;
+          }
+          while (kept.length && kept[kept.length - 1].blank) kept.pop();
+          kept.push({ text: '……（篇幅较长，仅展示节选，全文见网站）', blank: false, note: true });
+          wrapped = kept;
+          totalH = used + reserve;
         }
         ctx.font = '500 ' + fontSize + 'px ' + serif;
         ctx.fillStyle = '#1f2a24';
         ctx.textAlign = 'center';
         var y = bodyTop + Math.max(0, (bodyH - totalH) / 2) + fontSize * lineFactor / 2;
         wrapped.forEach(function (item) {
-          if (!item.blank) ctx.fillText(item.text, W / 2, y);
+          if (!item.blank) {
+            ctx.fillStyle = item.note ? '#7a857c' : '#1f2a24';
+            ctx.fillText(item.text, W / 2, y);
+          }
           y += item.blank ? fontSize * 0.9 : fontSize * lineFactor;
         });
 

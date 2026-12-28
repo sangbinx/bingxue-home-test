@@ -3,6 +3,8 @@
 // 绑定 D1 数据库 (变量名: DB)；写入/删除需要 Authorization: Bearer <EDIT_TOKEN>
 
 const ALLOWED_ORIGIN_SUFFIXES = ['bingxue2026.com'];
+const AUTH_WINDOW_MS = 10 * 60 * 1000;
+const AUTH_MAX_FAILS = 8;
 
 function isAllowedOrigin(origin) {
   if (!origin) return false;
@@ -33,10 +35,12 @@ function baseHeaders(request, allowAnyOrigin) {
   return headers;
 }
 
-function jsonResponse(data, status, request, allowAnyOrigin = false) {
+function jsonResponse(data, status, request, allowAnyOrigin = false, extraHeaders = null) {
+  const headers = baseHeaders(request, allowAnyOrigin);
+  if (extraHeaders) Object.assign(headers, extraHeaders);
   return new Response(JSON.stringify(data), {
     status,
-    headers: baseHeaders(request, allowAnyOrigin),
+    headers,
   });
 }
 
@@ -123,11 +127,38 @@ async function checkPassword(env, candidate) {
     : { ok: false, status: 401, error: '编辑口令错误' };
 }
 
-async function isAuthorized(request, env) {
+async function isAuthBlocked(env, ip) {
+  if (!ip) return false;
+  try {
+    const since = new Date(Date.now() - AUTH_WINDOW_MS).toISOString();
+    const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_failures WHERE ip = ? AND created_at > ?').bind(ip, since).first();
+    return !!(row && Number(row.n) >= AUTH_MAX_FAILS);
+  } catch (e) { return false; }
+}
+
+async function recordAuthFailure(env, ip, ctx) {
+  if (!ip) return;
+  const now = Date.now();
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_failures (id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT NOT NULL, created_at TEXT NOT NULL)').run();
+    await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_auth_failures_ip_time ON auth_failures(ip, created_at)').run();
+    await env.DB.prepare('INSERT INTO auth_failures (ip, created_at) VALUES (?, ?)').bind(ip, new Date(now).toISOString()).run();
+    if (ctx && ctx.waitUntil) {
+      const old = new Date(now - 7 * 86400000).toISOString();
+      ctx.waitUntil(env.DB.prepare('DELETE FROM auth_failures WHERE created_at < ?').bind(old).run().catch(function () {}));
+    }
+  } catch (e) {}
+}
+
+async function authenticate(request, env, ctx) {
   const auth = request.headers.get('Authorization') || '';
   const m = /^Bearer\s+(.+)$/i.exec(auth.trim());
   if (!m) return { ok: false, status: 401, error: '缺少编辑口令' };
-  return checkPassword(env, m[1].trim());
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (await isAuthBlocked(env, ip)) return { ok: false, status: 429, error: '口令尝试次数过多，请稍后再试' };
+  const res = await checkPassword(env, m[1].trim());
+  if (!res.ok && res.status === 401) await recordAuthFailure(env, ip, ctx);
+  return res;
 }
 
 async function changePassword(request, env) {
@@ -188,7 +219,7 @@ function validateEditedBody(poemId, editedBody) {
   };
 }
 
-async function handleRequest(request, env) {
+async function handleRequest(request, env, ctx) {
   const url = new URL(request.url);
   const method = request.method.toUpperCase();
   const origin = request.headers.get('Origin') || '';
@@ -210,8 +241,8 @@ async function handleRequest(request, env) {
 
   // 校验口令（前端用于立刻判断口令是否正确）
   if (method === 'GET' && url.pathname === '/auth') {
-    const auth = await isAuthorized(request, env);
-    if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, request);
+    const auth = await authenticate(request, env, ctx);
+    if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status, request, false, auth.status === 429 ? { 'Retry-After': '600' } : null);
     return jsonResponse({ ok: true }, 200, request);
   }
 
@@ -232,8 +263,8 @@ async function handleRequest(request, env) {
     if (origin && !isAllowedOrigin(origin)) {
       return jsonResponse({ error: '不允许的来源' }, 403, request);
     }
-    const auth = await isAuthorized(request, env);
-    if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status, request);
+    const auth = await authenticate(request, env, ctx);
+    if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status, request, false, auth.status === 429 ? { 'Retry-After': '600' } : null);
 
     if (method === 'POST' && url.pathname === '/change-password') {
       return await changePassword(request, env);
@@ -291,7 +322,7 @@ async function handleRequest(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
-    return handleRequest(request, env);
+  async fetch(request, env, ctx) {
+    return handleRequest(request, env, ctx);
   },
 };

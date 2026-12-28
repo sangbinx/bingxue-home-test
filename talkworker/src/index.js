@@ -8,6 +8,11 @@ const MEDIA_HOSTS = ['audio.bingxue2026.com', 'pub-1f89bdd823e748d3b468bb1566f0c
 const CLIENT_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 const AUDIO_TYPES = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/x-m4a': 'm4a' };
+const AUTH_WINDOW_MS = 10 * 60 * 1000;
+const AUTH_MAX_FAILS = 8;
+const REPORT_WINDOW_MS = 10 * 60 * 1000;
+const REPORT_MAX_RECENT = 3;
+const REPORT_MAX_DAILY = 20;
 
 function corsHeaders(origin) {
   const h = {
@@ -255,6 +260,44 @@ async function checkRate(env, clientId, ip, ctx) {
   return '';
 }
 
+async function isAuthBlocked(env, ip) {
+  if (!ip) return false;
+  try {
+    const since = new Date(Date.now() - AUTH_WINDOW_MS).toISOString();
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM rates WHERE action = 'admin_fail' AND ip = ? AND created_at > ?").bind(ip, since).first();
+    return !!(row && Number(row.n) >= AUTH_MAX_FAILS);
+  } catch (e) { return false; }
+}
+
+async function recordAuthFailure(env, ip, ctx) {
+  if (!ip) return;
+  const now = Date.now();
+  try {
+    await env.DB.prepare("INSERT INTO rates (client_id, ip, action, created_at) VALUES ('', ?, 'admin_fail', ?)").bind(ip, new Date(now).toISOString()).run();
+    if (ctx && ctx.waitUntil) {
+      const old = new Date(now - 7 * 86400000).toISOString();
+      ctx.waitUntil(env.DB.prepare('DELETE FROM rates WHERE created_at < ?').bind(old).run().catch(function () {}));
+    }
+  } catch (e) {}
+}
+
+async function checkReportRate(env, clientId, ip, ctx) {
+  const now = Date.now();
+  const key = clientId || ('ip:' + (ip || 'unknown'));
+  const recentSince = new Date(now - REPORT_WINDOW_MS).toISOString();
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM rates WHERE action = 'report' AND client_id = ? AND created_at > ?").bind(key, recentSince).first();
+  if (recent && Number(recent.n) >= REPORT_MAX_RECENT) return '举报太频繁了，请稍后再试';
+  const daySince = new Date(now - 86400000).toISOString();
+  const daily = await env.DB.prepare("SELECT COUNT(*) AS n FROM rates WHERE action = 'report' AND client_id = ? AND created_at > ?").bind(key, daySince).first();
+  if (daily && Number(daily.n) >= REPORT_MAX_DAILY) return '今天的举报次数已达上限';
+  await env.DB.prepare("INSERT INTO rates (client_id, ip, action, created_at) VALUES (?, ?, 'report', ?)").bind(key, ip || '', new Date(now).toISOString()).run();
+  if (ctx && ctx.waitUntil) {
+    const old = new Date(now - 7 * 86400000).toISOString();
+    ctx.waitUntil(env.DB.prepare('DELETE FROM rates WHERE created_at < ?').bind(old).run().catch(function () {}));
+  }
+  return '';
+}
+
 async function toggleLike(env, targetType, targetId, clientId) {
   const now = nowIso();
   const exists = await env.DB.prepare('SELECT 1 AS ok FROM likes WHERE target_type = ? AND target_id = ? AND client_id = ?').bind(targetType, targetId, clientId).first();
@@ -408,7 +451,7 @@ async function createComment(env, postId, req, origin, ctx) {
   return out({ ok: true, id: id, status: status, message: status === 'published' ? '评论已发布' : '评论已提交，审核后展示' }, 200, origin);
 }
 
-async function createReport(env, req, origin) {
+async function createReport(env, req, origin, ctx) {
   const data = await req.json().catch(function () { return null; });
   if (!data) return out({ ok: false, error: '请求格式不正确' }, 400, origin);
   const clientId = getClientId(req, data) || '';
@@ -420,11 +463,56 @@ async function createReport(env, req, origin) {
   const table = targetType === 'post' ? 'posts' : 'comments';
   const target = await env.DB.prepare('SELECT id FROM ' + table + ' WHERE id = ?').bind(targetId).first();
   if (!target) return out({ ok: false, error: '举报对象不存在' }, 404, origin);
+  if (clientId) {
+    const dup = await env.DB.prepare("SELECT id FROM reports WHERE target_type = ? AND target_id = ? AND client_id = ? AND status = 'open' LIMIT 1").bind(targetType, targetId, clientId).first();
+    if (dup) return out({ ok: true, message: '您已举报过该内容，我们已收到，感谢反馈' }, 200, origin);
+  }
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  const rateMsg = await checkReportRate(env, clientId, ip, ctx);
+  if (rateMsg) return out({ ok: false, error: rateMsg }, 429, origin);
   const now = nowIso();
   await env.DB.prepare("INSERT INTO reports (target_type, target_id, client_id, reason, status, created_at) VALUES (?, ?, ?, ?, 'open', ?)").bind(targetType, targetId, clientId, reason, now).run();
   if (targetType === 'post') await env.DB.prepare('UPDATE posts SET report_count = report_count + 1 WHERE id = ?').bind(targetId).run();
   else await env.DB.prepare('UPDATE comments SET report_count = report_count + 1 WHERE id = ?').bind(targetId).run();
   return out({ ok: true, message: '已收到举报，感谢反馈' }, 200, origin);
+}
+
+function normalizeUploadType(kind, ct) {
+  if (kind === 'image') {
+    if (ct === 'image/jpg' || ct === 'image/pjpeg') return 'image/jpeg';
+    return IMAGE_TYPES[ct] ? ct : '';
+  }
+  if (ct === 'audio/x-wav' || ct === 'audio/wave' || ct === 'audio/vnd.wave') return 'audio/wav';
+  if (ct === 'audio/x-m4a' || ct === 'audio/m4a') return 'audio/mp4';
+  if (ct === 'audio/mp3') return 'audio/mpeg';
+  return AUDIO_TYPES[ct] ? ct : '';
+}
+
+function asciiAt(u8, start, str) {
+  for (let i = 0; i < str.length; i++) {
+    if (u8[start + i] !== str.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+function sniffImageType(u8) {
+  if (!u8 || u8.length < 4) return null;
+  if (u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) return { type: 'image/jpeg', ext: 'jpg' };
+  if (u8.length >= 8 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47 && u8[4] === 0x0D && u8[5] === 0x0A && u8[6] === 0x1A && u8[7] === 0x0A) return { type: 'image/png', ext: 'png' };
+  if (u8.length >= 6 && asciiAt(u8, 0, 'GIF8') && (u8[4] === 0x37 || u8[4] === 0x39) && u8[5] === 0x61) return { type: 'image/gif', ext: 'gif' };
+  if (u8.length >= 12 && asciiAt(u8, 0, 'RIFF') && asciiAt(u8, 8, 'WEBP')) return { type: 'image/webp', ext: 'webp' };
+  return null;
+}
+
+function sniffAudioType(u8) {
+  if (!u8 || u8.length < 4) return null;
+  if (u8.length >= 12 && asciiAt(u8, 0, 'RIFF') && asciiAt(u8, 8, 'WAVE')) return { type: 'audio/wav', ext: 'wav' };
+  if (asciiAt(u8, 0, 'OggS')) return { type: 'audio/ogg', ext: 'ogg' };
+  if (u8[0] === 0x1A && u8[1] === 0x45 && u8[2] === 0xDF && u8[3] === 0xA3) return { type: 'audio/webm', ext: 'webm' };
+  if (u8.length >= 8 && asciiAt(u8, 4, 'ftyp')) return { type: 'audio/mp4', ext: 'm4a' };
+  if (asciiAt(u8, 0, 'ID3')) return { type: 'audio/mpeg', ext: 'mp3' };
+  if (u8.length >= 2 && u8[0] === 0xFF && (u8[1] & 0xE0) === 0xE0 && ((u8[1] >> 1) & 0x03) !== 0) return { type: 'audio/mpeg', ext: 'mp3' };
+  return null;
 }
 
 async function handleUpload(env, req, url, origin, ctx) {
@@ -439,28 +527,31 @@ async function handleUpload(env, req, url, origin, ctx) {
   const kind = String(form.get('kind') || 'image');
   if (!file || typeof file === 'string') return out({ ok: false, error: '没有收到文件' }, 400, origin);
   const size = Number(file.size) || 0;
-  let contentType = String(file.type || '').split(';')[0].trim().toLowerCase();
-  let ext = '';
-  if (kind === 'image') {
-    if (size > MAX_IMAGE_BYTES) return out({ ok: false, error: '图片不能超过 8MB' }, 413, origin);
-    if (!IMAGE_TYPES[contentType]) return out({ ok: false, error: '仅支持 JPG / PNG / WebP / GIF 图片' }, 400, origin);
-    ext = IMAGE_TYPES[contentType];
-  } else {
-    if (size > MAX_AUDIO_BYTES) return out({ ok: false, error: '语音不能超过 12MB' }, 413, origin);
-    if (!AUDIO_TYPES[contentType]) return out({ ok: false, error: '不支持的语音格式' }, 400, origin);
-    ext = AUDIO_TYPES[contentType];
-  }
+  const isImage = kind === 'image';
+  if (!isImage && kind !== 'audio') return out({ ok: false, error: '上传类型不正确' }, 400, origin);
+  const limit = isImage ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+  if (size > limit) return out({ ok: false, error: isImage ? '图片不能超过 8MB' : '语音不能超过 12MB' }, 413, origin);
+  const declaredRaw = String(file.type || '').split(';')[0].trim().toLowerCase();
+  const declared = normalizeUploadType(isImage ? 'image' : 'audio', declaredRaw);
+  if (!declared) return out({ ok: false, error: isImage ? '仅支持 JPG / PNG / WebP / GIF 图片' : '不支持的语音格式' }, 400, origin);
+  const bytes = await file.arrayBuffer();
+  const u8 = new Uint8Array(bytes);
+  if (u8.byteLength > limit) return out({ ok: false, error: isImage ? '图片不能超过 8MB' : '语音不能超过 12MB' }, 413, origin);
+  const sniffed = isImage ? sniffImageType(u8) : sniffAudioType(u8);
+  if (!sniffed) return out({ ok: false, error: isImage ? '图片内容无法识别或格式不受支持' : '语音内容无法识别或格式不受支持' }, 400, origin);
+  if (sniffed.type !== declared) return out({ ok: false, error: isImage ? '图片内容与声明格式不一致' : '语音内容与声明格式不一致' }, 400, origin);
+  const contentType = sniffed.type;
+  const ext = sniffed.ext;
   const now = new Date();
   const yyyy = String(now.getUTCFullYear());
   const mm = ('0' + (now.getUTCMonth() + 1)).slice(-2);
-  const folder = kind === 'image' ? 'image' : 'audio';
+  const folder = isImage ? 'image' : 'audio';
   const key = 'talk/' + folder + '/' + yyyy + '/' + mm + '/' + crypto.randomUUID() + '.' + ext;
-  const bytes = await file.arrayBuffer();
   await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: contentType, cacheControl: 'public, max-age=31536000, immutable' } });
-  return out({ ok: true, url: PUBLIC_MEDIA_BASE + '/' + key, key: key, size: size }, 200, origin);
+  return out({ ok: true, url: PUBLIC_MEDIA_BASE + '/' + key, key: key, size: u8.byteLength }, 200, origin);
 }
 
-async function adminData(env, origin, includeAll) {
+async function adminData(env, origin) {
   const [postsRes, commentsRes, reportsRes, usersRes] = await Promise.all([
     env.DB.prepare('SELECT p.* FROM posts p ORDER BY p.id DESC LIMIT 300').all(),
     env.DB.prepare('SELECT c.*, p.title AS post_title, p.poem_title AS post_poem_title FROM comments c LEFT JOIN posts p ON p.id = c.post_id ORDER BY c.id DESC LIMIT 300').all(),
@@ -617,11 +708,16 @@ export default {
         const res = await toggleLike(env, 'comment', parseInt(m[1], 10), clientId);
         return out({ ok: true, liked: res.liked, count: res.count }, 200, origin);
       }
-      if (path === '/api/reports' && request.method === 'POST') return await createReport(env, request, origin);
+      if (path === '/api/reports' && request.method === 'POST') return await createReport(env, request, origin, ctx);
       if (path === '/api/upload' && request.method === 'POST') return await handleUpload(env, request, url, origin, ctx);
       if (path.startsWith('/api/admin/')) {
-        if (!(await isAdmin(request, env))) return out({ ok: false, error: '管理口令不正确' }, 401, origin);
-        if (path === '/api/admin/data' && request.method === 'GET') return await adminData(env, origin, true);
+        const adminIp = request.headers.get('CF-Connecting-IP') || '';
+        if (await isAuthBlocked(env, adminIp)) return out({ ok: false, error: '口令尝试次数过多，请稍后再试' }, 429, origin);
+        if (!(await isAdmin(request, env))) {
+          if (String(request.headers.get('X-Admin-Token') || '').trim()) await recordAuthFailure(env, adminIp, ctx);
+          return out({ ok: false, error: '管理口令不正确' }, 401, origin);
+        }
+        if (path === '/api/admin/data' && request.method === 'GET') return await adminData(env, origin);
         if (path === '/api/admin/action' && request.method === 'POST') return await adminAction(env, request, origin);
         if (path === '/api/admin/reply' && request.method === 'POST') return await adminReply(env, request, origin);
         if (path === '/api/admin/password' && request.method === 'POST') return await changeAdminPassword(env, request, origin);
