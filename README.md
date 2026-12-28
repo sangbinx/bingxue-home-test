@@ -422,5 +422,6 @@
 - 分享卡片长文浏览器测试：视频制作/_cache/_test_home_round14.mjs（本地 8776 + 无头 Edge 9226 profile _edge_r14_profile；拦截 poem-edit fetch 注入 12000 字正文）ok:true、errors []：1080×1440；长文用例页脚区（y 1150..1235）深色像素 0，正文区有字，出现灰色节选提示；截图 视频制作/_cache/home_r14_share_long.png、home_r14_share_normal.png（人工确认提示行与页脚不重叠）。
 - 本地回归：_test_home_round13.mjs 通过 ok:true、errors []（挑战弹窗/编辑弹窗/唐诗宋词加载收藏/手机三页无溢出）。
 - 线上：两个 Worker 已部署（bingxue-talk-api 版本 65e865f9-f52c-4d61-b983-9e7ef38dc779；poem-edit-worker 版本 4f9b12f7-be75-4786-a8c4-e62fb9bee631）；验证 poem-edit GET / 200、GET /auth 无口令 401「缺少编辑口令」、talk-api /api/health 200、/api/admin/data 无 token 401、/api/posts 200。
+- 前端提交 fca639d「第十四轮：分享卡片长文节选 + 上传魔数校验 + 鉴权/举报限流 + adminData清理」并 push origin main，Cloudflare 自动部署后线上验证：index.html 引用 app.js?v=12，线上 app.js 含 minFontSize 与节选提示；线上跑 _test_home_round13.mjs ok:true、errors []；线上跑 _test_home_round14.mjs（BASE=https://test.bingxue2026.com/，拦截 poem-edit fetch 注入 12000 字正文）ok:true、errors []（长文卡片 1080×1440、页脚区深色像素 0、出现节选提示，截图 home_r14_share_long.png）。
 - 未触碰主站/诗词馆/诗词网站.py/冰雪诗词_规范格式.txt/宋词三百首.txt/宋词三百首_赏析/*.txt。
 
