@@ -250,6 +250,7 @@
   - 唐诗 analysisMap 320 条全部非空；001 详情正文 10 句显示 5 行；复制文本正文 5 行（两句一行），标题+作者+空行+正文格式。
   - 001 赏解析弹窗：meta「第 001 首 | 古体 | 唐诗三百首」、标题「感遇（四首之一）」、作者张九龄、原文 5 行、赏析全文加载；「← 返回原文」回详情；Esc 先关赏析再关详情。
   - 手机 #320：第 320 首 | 七绝 | 唐诗三百首、金缕衣、杜秋娘、赏析可读、overflow 0。
+- 线上验证：提交 948da75 推送后 Cloudflare 自动部署，_test_home_round9_live.mjs 对 https://test.bingxue2026.com/ 实测全部通过（底栏 5 项无图标、复制两句一行、001/320 赏析与原文、返回与 Esc 层级、手机无溢出），errors []。
 - 截图：视频制作/_cache/home_r9_mobile_nav.png、home_r9_tangshi_analysis.png、home_r9_tangshi_analysis_mobile.png。
 - 备份：视频制作/_cache/首页改造测试版_备份_第九轮_20261228/。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、唐诗三百首.txt、唐诗三百首解析/*.txt 均未改动。
