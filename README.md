@@ -346,5 +346,6 @@
   - 宋词：初始 24 卡，空状态块 hidden/display:none，再显示按钮可见（「再显示 24 首（还剩 256 首）」）；无结果时才显示空块；window.BX_SONGCI_ANALYSIS 280 条 001–280；#280《念奴娇》张孝祥赏析四段齐全无占位、#021 有赏析无占位；页脚显示已全部上线（280 首）。
   - 筛选行：桌面与手机 390 下词牌行与词人行的 display/flexWrap/alignItems/gap/位置/«chips» 滚动属性完全一致，首枚均为「全部」，按钮为「全部词牌（167）」「全部词人（83）」；手机无横向溢出（overflow 0），词牌/词人 chips 均 nowrap + overflow-x:auto，按钮在第二行左对齐（更多按钮 top 41、left 0）。
   - 唐诗手机 390 无横向溢出。
+- 线上（https://test.bingxue2026.com/，commit b7bf919 部署后实测）通过 ok:true、errors []：与本地结果一致（唐诗/宋词初始空块 display:none、24 首可连续加载、无结果才显示空块且可清除恢复；宋词 280 条赏析 001–280，#280《念奴娇》张孝祥与 #021 均无占位；词牌/词人筛选行桌面与手机 390 布局一致、手机无横向溢出）。
 - 截图：视频制作/_cache/home_r12_tangshi_desktop.png、home_r12_songci_desktop.png、home_r12_songci_mobile.png、home_r12_tangshi_mobile.png。
 - 主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析/*.txt 均未改动。
