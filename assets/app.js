@@ -48,6 +48,8 @@
     { key: 'player', title: '视频播放厅', desc: '爷孙诗语 · 爷孙健身', icon: 'player', videoLinks: true },
     { key: 'tangshi', title: '唐诗300首', desc: '320 首 · 77 位诗人 · 按诗体与作者检索', icon: 'scroll' },
     { key: 'songci', title: '宋词300首', desc: '280 首 · 83 位词人 · 按词牌与作者检索', icon: 'music' },
+    { key: 'mao', title: '毛泽东诗词', desc: '74 题 78 首 · 按诗体与词牌检索', icon: 'scroll' },
+    { key: 'nalan', title: '纳兰词', desc: '348 首 · 101 个词牌 · 按词牌与词题检索', icon: 'music' },
     { key: 'study', title: '学习中心', desc: '语文 · 英语 · 天文 · 地理闯关', icon: 'study' },
     { key: 'talk', title: '诗词交流区', desc: '留言互动 · 分享读诗 · 朗诵配图', icon: 'chat' },
     { key: 'ai', title: 'AI写诗', desc: '输入关键词，现场生成一首诗词', icon: 'ai' }
@@ -1364,6 +1366,8 @@
     if (key === 'ai') { openAiModal(); return; }
     if (key === 'tangshi') { window.location.href = 'tangshi.html'; return; }
     if (key === 'songci') { window.location.href = 'songci.html'; return; }
+    if (key === 'mao') { window.location.href = 'mao.html'; return; }
+    if (key === 'nalan') { window.location.href = 'nalan.html'; return; }
     if (key === 'player-videos') { openVideoFeature('videos'); return; }
     if (key === 'player-fitness') { openVideoFeature('fitness'); return; }
     BXBridge.openFeature(key);
