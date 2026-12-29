@@ -571,3 +571,8 @@
 - 备份：视频制作/_cache/首页改造测试版_备份_第十八轮_20261229/（index.html、qingdai.html、tangqian.html、README.md、assets/app.js、assets/tangqian.js、assets/tangqian.css 修改前）。
 - 只读未改：E:\近代诗词\*、工作区 清代诗词\、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析 等。
 
+
+### 部署与线上验证（2026-12-29）
+- 已提交 commit 1ffdc83 并 push origin main；Cloudflare 自动部署，轮询至第 5 次后线上生效：https://test.bingxue2026.com/yuanmingqing 返回 200，首页引用 app.js?v=15。
+- 线上测试：`BASE=https://test.bingxue2026.com/ node 视频制作/_cache/_test_home_round18.mjs` → exit 0、ok:true、errors []，全部断言通过（数据 23666/164/3、元 8289·62、明 10084·55、清 5293·47、诗 19808/词 3858；作者/搜索/两句一行/复制/收藏/收藏筛/深链/旧页跳转/手机与详情溢出 0，唐前关雎 10 行）。
+- 资源一致性（Node fetch + sha256，本地=线上）：data/yuandai.js 3,210,887 B、data/mingdai.js 3,933,524 B、data/qingdai.js 2,366,448 B、assets/yuanmingqing.js 22,658 B、assets/yuanmingqing.css 17,558 B。yuanmingqing.html 线上比本地多 1,419 B，经核对仅为 Cloudflare 注入的 cdn-cgi 隐藏链接与 challenge-platform 脚本，页面源码无其他差异。
