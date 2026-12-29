@@ -531,3 +531,7 @@
 - 备份：视频制作/_cache/首页改造测试版_备份_第十七轮_20261229/（index.html、assets/app.js、README.md 修改前）。
 - 只读未改：主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、红楼梦诗词曲赋全集.txt、清代诗词全集.txt、唐代以前诗词全集.txt、古诗词全集总目录.xlsx、诗词源赏析文件。
 
+### 部署与线上验证
+- commit 96972cd「第十七轮：红楼梦诗词（123篇+赏析+朗读）、清代诗词5293首、唐前诗词4291首接入」push origin main 成功；Cloudflare 自动部署后线上 https://test.bingxue2026.com/ 引用 app.js?v=14、qingdai.css?v=2；data/qingdai.js 2,366,448 B、data/tangqian.js 1,906,624 B、data/hongloumeng_analysis.js 108,309 B 与本地一致。
+- BASE=https://test.bingxue2026.com/ 线上测试 ok:true、errors []（Cloudflare 把 .html 重定向为 clean URL，测试已兼容）；首页 13 卡及三页跳转、三页搜索/目录/详情/复制/收藏/同作者/上下篇/深链/赏析/朗读/手机溢出 0 全部通过。
+
