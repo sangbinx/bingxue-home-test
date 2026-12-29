@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>清代诗词 · 冰雪诗词</title>
+<meta name="description" content="冰雪诗词 · 清代诗词：收录清代诗、词 5293 首，47 位作者，按作者目录与全文检索阅读，保留原编号。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="assets/seal.svg">
+<link rel="stylesheet" href="assets/qingdai.css?v=2">
+</head>
+<body>
+<header class="qd-header">
+  <div class="qd-header-inner">
+    <a class="qd-brand" href="./index.html" aria-label="回到冰雪诗词首页">
+      <img src="assets/seal.svg" alt="">
+      <span class="qd-brand-text"><strong>冰雪诗词</strong><small>清代诗词</small></span>
+    </a>
+    <a class="qd-back" href="./index.html#services">← 返回诗词探索</a>
+  </div>
+</header>
+
+<main class="qd-main">
+  <section class="qd-hero">
+    <div class="qd-wrap">
+      <div class="qd-kicker">QING POETRY · 清代诗词全集</div>
+      <h1>清代诗词</h1>
+      <p class="qd-lead">收录清代诗、词共 <strong>5293</strong> 首，出自 <strong>47</strong> 位作者（纳兰性德另设纳兰词专页）。按作者目录与序号检索，保留原书编号，可读全文、收藏与查看同作者作品。</p>
+      <div class="qd-stats" id="qdStats"></div>
+    </div>
+  </section>
+
+  <section class="qd-panel-wrap">
+    <div class="qd-wrap">
+      <div class="qd-panel">
+        <div class="qd-search-row">
+          <div class="qd-search-box">
+            <span class="qd-search-icon" aria-hidden="true">⌕</span>
+            <input id="qdSearch" type="search" autocomplete="off" spellcheck="false" placeholder="按序号 1–5293、题目、作者或诗句搜索，如：001、顾炎武、己亥杂诗" aria-label="搜索清代诗词">
+          </div>
+        </div>
+
+        <div class="qd-filter-row">
+          <span class="qd-filter-label">体裁</span>
+          <div class="qd-chips" id="qdGenreChips"></div>
+        </div>
+
+        <div class="qd-dir-head">
+          <strong>作者目录</strong>
+          <span>按《清代诗词全集》作者顺序排列</span>
+        </div>
+        <div class="qd-filter-row qd-author-row">
+          <span class="qd-filter-label">作者</span>
+          <div class="qd-chips qd-author-chips" id="qdAuthorChips"></div>
+          <button type="button" class="qd-more-authors" id="qdAllAuthorsBtn" aria-expanded="false">全部作者（47）</button>
+        </div>
+        <div class="qd-author-index" id="qdAuthorIndex" hidden></div>
+
+        <div class="qd-toolbar">
+          <span class="qd-found" id="qdFound">共 5293 首</span>
+          <button type="button" class="qd-fav-chip" id="qdFavChip">我的收藏 <span id="qdFavCount">0</span></button>
+        </div>
+        <div class="qd-active" id="qdActive" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="qd-list-section">
+    <div class="qd-wrap">
+      <div class="qd-list" id="qdList"></div>
+      <div class="qd-empty" id="qdEmpty" hidden>
+        <strong>没有找到相应的清代诗词</strong>
+        <span>换个关键词，或清除筛选后重新查看全部 5293 首。</span>
+        <button type="button" class="qd-clear-btn" id="qdEmptyClear">清除筛选</button>
+      </div>
+      <div class="qd-more-wrap">
+        <button type="button" class="qd-load-more" id="qdLoadMore" hidden>再看 60 首</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="qd-footer">
+  <div class="qd-wrap">
+    <div>冰雪诗词 · 清代诗词数字读本</div>
+    <div class="qd-footer-sub">原文来自工作区《清代诗词全集.txt》（诗 2991 首 · 词 2302 首）。本页为总目录式检索页，不做逐首赏析与音频，保留原编号。</div>
+  </div>
+</footer>
+
+<div class="qd-modal-root" id="qdDetail" hidden>
+  <div class="qd-modal-backdrop" data-qd-close></div>
+  <div class="qd-modal" role="dialog" aria-modal="true" aria-labelledby="qdDetailTitle">
+    <button type="button" class="qd-modal-close" data-qd-close aria-label="关闭">✕</button>
+    <div class="qd-modal-scroll" id="qdDetailBody"></div>
+  </div>
+</div>
+
+<div class="qd-toast" id="qdToast" role="status" aria-live="polite"></div>
+
+<script src="data/qingdai.js"></script>
+<script src="assets/qingdai.js?v=1"></script>
+</body>
+</html>

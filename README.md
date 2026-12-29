@@ -499,3 +499,35 @@
 - 提交 a5fbc45「第十六轮：毛泽东诗词74题与纳兰词348首赏析接入」，push origin main 成功；线上 /mao、/nalan 引用 analysis.js?v=2，线上 data/mao_analysis.js 与 data/nalan_analysis.js 大小与内容条目正确。
 - 备份：视频制作/_cache/首页改造测试版_备份_第十六轮_20261229/（mao.html、nalan.html、data/mao_analysis.js、data/nalan_analysis.js、README.md）。
 - 源文件与只读范围：未改 E:\近代诗词\*、主站、诗词馆、规范格式库、唐诗三百首.txt、宋词三百首.txt、毛泽东诗词全集.txt、纳兰词全集.txt。
+
+## 第十七轮（2026-12-29）：红楼梦诗词、清代诗词、唐前诗词接入
+
+### 来源与校验
+- 红楼梦：工作区根 红楼梦诗词曲赋全集.txt（只读）123 篇 001–123；赏析 E:\古诗词学习\红楼梦诗词曲赋赏析 123 个 txt（001_题目.txt），全量校验标题/作者/正文/四段一致。
+- 清代：清代诗词\清代诗词全集.txt 5293 首，47 作者，诗 2991/词 2302（按六标准前缀判诗 2989，另 2517、2522 两首七绝归诗；词 2302）；保留原编号。
+- 唐前：唐代以前\唐代以前诗词全集.txt 4291 首，5 时代（先秦 373、两汉 112、魏晋 1128、南北朝 2489、隋 189），127 个署名；跨时代同名署名用「时代+作者」区分。
+- 未改任何源 txt/xlsx；清/唐前无逐首赏析/音频，按要求只做总目录式检索页。
+
+### 数据与页面
+- 新增脚本 视频制作/_cache/build_round17_data.mjs、build_round17_analysis.mjs；数据：
+  - data/hongloumeng.js（41,605 B，BX_HONGLOUMENG，123 篇，31 作者）
+  - data/hongloumeng_analysis.js（108,309 B，123 条四段赏析）
+  - data/qingdai.js（2,366,448 B，BX_QINGDAI，5293 首，47 作者）
+  - data/tangqian.js（1,906,624 B，BX_TANGQIAN，4291 首，5 时代）
+- 新增页面与资源：
+  - hongloumeng.html + assets/hongloumeng.js/.css（hlm- 前缀）：123 篇卡片页（每页 24），搜索、作者筛选/全量作者索引、排序、收藏、随机、深链、详情（逐行原文）、听录音、赏析（原文+四段，全部 123 篇，无占位）、复制、收藏、上一篇/下一篇；音频前缀 hongloumeng/。
+  - qingdai.html + assets/qingdai.js/.css（qd- 前缀）：5293 首总目录，搜索、诗/词筛选、作者目录（前 12 + 全部 47 索引）、我的收藏、列表 60/页、详情全文、复制、收藏、同作者其他作品、上一篇/下一篇；无赏析/音频/随机/排序。作者目录移动端为横向滚动 chips +「全部作者」第二行。
+  - tangqian.html + assets/tangqian.js/.css（tq- 前缀）：4291 首总目录，搜索、时代目录（全部/5 时代）、选时代后作者目录（按「时代+作者」）、我的收藏、列表 60/页、详情全文、复制、收藏、同作者其他作品、上一篇/下一篇；无赏析/音频/随机/排序。
+- 首页 assets/app.js FEATURES 新增「红楼梦诗词」「清代诗词」「唐前诗词」三卡并 openFeature 跳转；index.html app.js?v=14，服务区说明补充三集名称；首页服务卡 13 张。
+
+### 音频（红楼梦）
+- 新增 视频制作/_cache/gen_hlm_audio.py、upload_hlm_audio.py；edge_tts zh-CN-XiaoxiaoNeural rate -5%，生成 123 条（16,152,912 B），manifest hlm_audio_manifest.jsonl；上传 R2 hongloumeng/ 123/123。
+- 实测 audio.bingxue2026.com 与 r2.dev 的 hongloumeng/001_poem.mp3、123_poem.mp3 均 200 audio/mpeg（001 62496 B、123 58608 B）。
+
+### 测试
+- 新增 视频制作/_cache/_test_home_round17.mjs（本地 8781 + 无头 Edge 9231，BASE 切线上）；本地 ok:true、errors []：首页 13 卡及三页跳转；红楼梦 123 篇/31 作者/123 赏析、24→123、曹雪芹 23、葬花吟 1、详情/赏析/音频/复制/收藏/深链/手机溢出 0；清代 5293/47、诗 2991/词 2302、作者目录 47、顾炎武 266、词 2302、详情/同作者/复制/收藏/上下篇/深链/手机溢出 0；唐前 4291、5 时代、魏晋 1128 作者项 36、曹植 137、白马篇 28 行、关雎搜索、深链、手机溢出 0。
+- 截图：视频制作/_cache/home_r17_home_services.png、home_r17_hlm_desktop.png、home_r17_hlm_mobile.png、home_r17_hlm_analysis.png、home_r17_qingdai_desktop.png、home_r17_qingdai_mobile.png、home_r17_tangqian_desktop.png、home_r17_tangqian_mobile.png。
+- 修复：assets/hongloumeng.js 弹窗标题 id tsDetailTitle/tsAnalysisTitle → hlmDetailTitle/hlmAnalysisTitle；清代作者目录移动端布局调整 + qingdai.css?v=2；红楼梦 hero 文案缩短避免孤行。
+- 备份：视频制作/_cache/首页改造测试版_备份_第十七轮_20261229/（index.html、assets/app.js、README.md 修改前）。
+- 只读未改：主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、红楼梦诗词曲赋全集.txt、清代诗词全集.txt、唐代以前诗词全集.txt、古诗词全集总目录.xlsx、诗词源赏析文件。
+
