@@ -50,6 +50,22 @@
     }
     return 0;
   }
+  function pairedBodyText(p) {
+    var lines = p.body || [];
+    var rows = [];
+    for (var i = 0; i < lines.length; i += 2) {
+      rows.push(lines[i] + (i + 1 < lines.length ? lines[i + 1] : ''));
+    }
+    return rows.join('\n');
+  }
+  function pairedBodyHtml(p) {
+    var lines = p.body || [];
+    var rows = [];
+    for (var i = 0; i < lines.length; i += 2) {
+      rows.push(lines[i] + (i + 1 < lines.length ? lines[i + 1] : ''));
+    }
+    return rows.map(function (row) { return '<p>' + esc(row) + '</p>'; }).join('');
+  }
 
   function renderStats() {
     var el = $('#tqStats');
@@ -250,7 +266,7 @@
       '<div class="tq-detail-meta"><span>第 ' + esc(p.id) + ' 首</span><span class="tq-tag">' + esc(p.era) + (p.style ? ' · ' + esc(p.style) : '') + '</span></div>' +
       '<h2 class="tq-detail-title" id="tqDetailTitle">' + esc(p.title) + '</h2>' +
       '<div class="tq-detail-author">作者：<b>' + esc(p.author) + '</b></div>' +
-      '<div class="tq-detail-body">' + (p.body || []).map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') + '</div>' +
+      '<div class="tq-detail-body">' + pairedBodyHtml(p) + '</div>' +
       '<div class="tq-detail-actions">' +
         '<button type="button" class="tq-act tq-act-copy" data-tq-action="copy">复制全文</button>' +
         '<button type="button" class="tq-act tq-act-fav' + (fav ? ' is-on' : '') + '" data-tq-action="fav">' + (fav ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
@@ -303,7 +319,7 @@
     } catch (e) { return false; }
   }
   function copyPoem(p) {
-    var text = p.title + '\n' + p.author + '\n\n' + (p.body || []).join('\n');
+    var text = p.title + '\n' + p.author + '\n\n' + pairedBodyText(p);
     copyText(text).then(function (ok) { toast(ok === false ? '复制失败，请手动选择文字复制' : '已复制全文'); });
   }
 

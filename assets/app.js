@@ -51,7 +51,7 @@
     { key: 'mao', title: '毛泽东诗词', desc: '74 题 78 首 · 按诗体与词牌检索', icon: 'scroll' },
     { key: 'nalan', title: '纳兰词', desc: '348 首 · 101 个词牌 · 按词牌与词题检索', icon: 'music' },
     { key: 'hongloumeng', title: '红楼梦诗词', desc: '123 篇 · 31 位作者 · 附赏析与朗读', icon: 'scroll' },
-    { key: 'qingdai', title: '清代诗词', desc: '5293 首 · 47 位作者 · 按作者目录检索', icon: 'book' },
+    { key: 'yuanmingqing', title: '元明清诗词', desc: '23666 首 · 164 位作者 · 按朝代与作者检索', icon: 'book' },
     { key: 'tangqian', title: '唐前诗词', desc: '4291 首 · 5 个时代 · 按时代与作者检索', icon: 'book' },
     { key: 'study', title: '学习中心', desc: '语文 · 英语 · 天文 · 地理闯关', icon: 'study' },
     { key: 'talk', title: '诗词交流区', desc: '留言互动 · 分享读诗 · 朗诵配图', icon: 'chat' },
@@ -1372,7 +1372,8 @@
     if (key === 'mao') { window.location.href = 'mao.html'; return; }
     if (key === 'nalan') { window.location.href = 'nalan.html'; return; }
     if (key === 'hongloumeng') { window.location.href = 'hongloumeng.html'; return; }
-    if (key === 'qingdai') { window.location.href = 'qingdai.html'; return; }
+    if (key === 'yuanmingqing') { window.location.href = 'yuanmingqing.html'; return; }
+    if (key === 'qingdai') { window.location.href = 'yuanmingqing.html?era=' + encodeURIComponent('清代'); return; }
     if (key === 'tangqian') { window.location.href = 'tangqian.html'; return; }
     if (key === 'player-videos') { openVideoFeature('videos'); return; }
     if (key === 'player-fitness') { openVideoFeature('fitness'); return; }

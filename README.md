@@ -535,3 +535,39 @@
 - commit 96972cd「第十七轮：红楼梦诗词（123篇+赏析+朗读）、清代诗词5293首、唐前诗词4291首接入」push origin main 成功；Cloudflare 自动部署后线上 https://test.bingxue2026.com/ 引用 app.js?v=14、qingdai.css?v=2；data/qingdai.js 2,366,448 B、data/tangqian.js 1,906,624 B、data/hongloumeng_analysis.js 108,309 B 与本地一致。
 - BASE=https://test.bingxue2026.com/ 线上测试 ok:true、errors []（Cloudflare 把 .html 重定向为 clean URL，测试已兼容）；首页 13 卡及三页跳转、三页搜索/目录/详情/复制/收藏/同作者/上下篇/深链/赏析/朗读/手机溢出 0 全部通过。
 
+## 第十八轮（2026-12-29）：清代并入元明清诗词（23666 首） + 详情两句一行
+
+### 用户需求与处理口径
+- 用户提出把元代（8289 首/62 作者）、明代（10084 首/55 作者）与清代（5293 首/47 作者）合并为一个「元明清」卡片，按朝代/作者检索，风格比照唐前页；详情品读正文改成两句一行。
+- 处理：首页「清代诗词」卡替换为「元明清诗词」，新建 yuanmingqing.html；旧的 qingdai.html 保留为跳转页（?era=清代，旧 #编号 映射为 #清-编号）；三朝各自保留原书编号；不做逐首赏析与音频。
+- 两句一行：新的元明清页详情正文与复制全文、唐前页详情正文与复制全文均按相邻两行拼为一行（奇数末行单留）；其他既有页面本轮未改。
+
+### 来源与数据校验
+- 源文件只读：E:\近代诗词\元代诗词\元代诗词全集.txt（8289 首/62 家）、E:\近代诗词\明代诗词\明代诗词全集.txt（10084 首/55 家）、工作区 清代诗词\清代诗词全集.txt（5293 首/47 家）。
+- 生成脚本 视频制作/_cache/build_round18_data.mjs：编号 001..N 连续校验；元/明/清作者无跨朝重复；合计 23666 首、164 位作者、诗 19808/词 3858。
+- 新增数据：
+  - data/yuandai.js（3,210,887 B，window.BX_YUANDAI，8289 首，62 作者，诗 6999/词 1290）
+  - data/mingdai.js（3,933,524 B，window.BX_MINGDAI，10084 首，55 作者，诗 9818/词 266）
+  - data/qingdai.js 继续复用（2,366,448 B，5293 首，47 作者，诗 2991/词 2302）
+- 新增只读校验脚本 视频制作/_cache/_check_round18_data.mjs：unique authors=164、dups=[]。
+
+### 页面与交互
+- 新增 yuanmingqing.html + assets/yuanmingqing.js + assets/yuanmingqing.css（ymq- 前缀）：
+  - 头部统计 23666 首、3 朝代、164 位作者、19808 诗、3858 词；搜索、诗/词体裁筛选、我的收藏。
+  - 朝代目录（全部朝代 / 元代 8289·62 / 明代 10084·55 / 清代 5293·47）；只有选中具体朝代才显示该朝作者目录（全部作者 + 各作者作品数）。
+  - 列表 60 首/页；卡片显示朝代标签、体裁/词牌标签、前两句摘录、星标收藏；详情显示第 N 首、朝代、体裁、标题、作者、两句一行正文、复制全文、收藏、同时代同作者其他作品（最多 8 条 + 查看全部）、上一首/下一首；收藏 localStorage bx_yuanmingqing_favorites_v1（自动迁移旧 bx_qingdai_favorites_v1）。
+  - 深链 #元-001 / #明-001 / #清-001；?era=清（短名也可）直接进入该朝；搜索支持「清 001」按原书序号精确匹配（纯数字 001 返回三朝 001 共 3 首），其余关键词仍为全文子串匹配。
+- 首页 assets/app.js：FEATURES 清代诗词 → 元明清诗词（23666 首 · 164 位作者 · 按朝代与作者检索），openFeature 跳转 yuanmingqing.html，旧 qingdai key 仍跳转带 ?era=清代；index.html 服务区说明更新、app.js?v=15。
+- 清代旧页 qingdai.html 改为跳转页：meta refresh + location.replace 到 yuanmingqing.html?era=清代，旧 #001 会转为 #清-001 并直接打开详情；保留 fallback 链接。旧 assets/qingdai.js/.css 保留未删。
+- 唐前 assets/tangqian.js 新增 pairedBodyText/pairedBodyHtml，详情与复制全文改为两句一行；tangqian.html tangqian.js?v=1→v=2。
+
+### 测试
+- 新增 视频制作/_cache/_test_home_round18.mjs（本地 Node 8782 + 无头 Edge 9232，BASE 可切线上）。
+- 本地 ok:true、errors []：首页 13 卡含元明清诗词且无清代诗词，点卡跳转；元明清 23666/164/3、元 8289·62 作者、明 10084·55、清 5293·47，作者目录/作者筛选（范梈 300）/诗 19808/词 3858/搜索（清 001=1 首、001=3 首、元好问=270 首）；详情两句一行、复制配对、收藏/仅看收藏/下一首/深链 #清-001、?era=清、旧 qingdai.html#001 跳转并保留详情、手机 390 溢出 0、详情弹窗溢出 0；唐前关雎详情 10 行（原文 20 行两两一行）与复制配对通过。
+- 修复：yuanmingqing.js 初始搜索「清 001」按子串会命中 1001 等，已改为朝代+序号精确匹配（并保留关键词全文搜索）。测试脚本首次报 eval 引号转义语法错误已修。
+- 截图（视频制作/_cache/）：home_r18_home_services.png、home_r18_ymq_desktop.png、home_r18_ymq_era_desktop.png、home_r18_ymq_mobile.png、home_r18_ymq_mobile_author.png、home_r18_ymq_mobile_detail.png、home_r18_tangqian_detail.png。
+
+### 备份与只读范围
+- 备份：视频制作/_cache/首页改造测试版_备份_第十八轮_20261229/（index.html、qingdai.html、tangqian.html、README.md、assets/app.js、assets/tangqian.js、assets/tangqian.css 修改前）。
+- 只读未改：E:\近代诗词\*、工作区 清代诗词\、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt、宋词三百首_赏析 等。
+
