@@ -425,3 +425,43 @@
 - 前端提交 fca639d「第十四轮：分享卡片长文节选 + 上传魔数校验 + 鉴权/举报限流 + adminData清理」并 push origin main，Cloudflare 自动部署后线上验证：index.html 引用 app.js?v=12，线上 app.js 含 minFontSize 与节选提示；线上跑 _test_home_round13.mjs ok:true、errors []；线上跑 _test_home_round14.mjs（BASE=https://test.bingxue2026.com/，拦截 poem-edit fetch 注入 12000 字正文）ok:true、errors []（长文卡片 1080×1440、页脚区深色像素 0、出现节选提示，截图 home_r14_share_long.png）。
 - 未触碰主站/诗词馆/诗词网站.py/冰雪诗词_规范格式.txt/宋词三百首.txt/宋词三百首_赏析/*.txt。
 
+
+
+## 第十五轮（2026-12-29）：毛泽东诗词与纳兰词接入首页改造版
+
+### 用户要求（m20933）
+- 把工作区新放入的毛泽东诗词、纳兰词「比照唐诗300首和宋词300首加入对应的位置」；
+- 先做毛泽东诗词，再做纳兰词词文；纳兰词赏析当时仍在生成（348 首已解析 260 多首），等操作完成后再接入。
+
+### 数据与解析
+- 源文件（只读，未改动）：
+  - 毛泽东诗词/毛泽东诗词全集.txt（23,092 B）：74 题 78 首（正编、副编、附录合计；3 组组诗《十六字令三首》《七律二首·送瘟神》《七绝二首·纪念鲁迅八十寿辰》按一题收录），体裁：七律 21、七绝 10、五律 4、古体 6、词 33。
+  - 纳兰词/纳兰词全集.txt（90,971 B）：348 首，作者纳兰性德，按标题「词牌·题」提取 101 个词牌；高频词牌浣溪沙 40、菩萨蛮 27、采桑子 18、忆江南 16、清平乐 14、临江仙 12。
+- 解析脚本：视频制作/_cache/build_mao_nalan_data.mjs（校验编号连续、正文非空、作者一致；从独立编号行读取，区别于唐诗/宋词的同行「001 标题」）。
+- 生成数据：
+  - 首页改造测试版/data/mao.js（40,679 B，BX_MAO：count/entryCount=74、poemCount=78、authorCount=1、genres、poems）。
+  - 首页改造测试版/data/nalan.js（183,130 B，BX_NALAN：total/count/entryCount=348、authorCount=1、tuneCount=101、tunes、poems 含 tune 字段）。
+  - 首页改造测试版/data/mao_analysis.js、data/nalan_analysis.js 为空占位（window.BX_MAO_ANALYSIS / window.BX_NALAN_ANALYSIS = {}）。
+
+### 页面与首页入口
+- 新增 首页改造测试版/mao.html（ms- 前缀，标题「毛泽东诗词全集 · 冰雪诗词」）：统计显示「78 首 / 74 题 / 各体裁数」；按体裁、诗句检索、排序、收藏、随机、深链 #014、详情、复制全文、听录音、赏解析占位；作者筛选行保留但隐藏；组诗详情保留「其一/其二/其三」逐行换行。
+- 新增 首页改造测试版/nalan.html（nl- 前缀，标题「纳兰词全集 · 冰雪诗词」）：348 首、101 个词牌、词牌 chips + 全部词牌索引；按词牌/词题/正文检索、排序（词号/词牌）、详情、收藏、复制、听录音、赏解析占位；作者筛选行隐藏。
+- 新增资源：assets/mao.js（23,943 B）、assets/nalan.js（24,930 B）、assets/mao.css（15,159 B）、assets/nalan.css（15,312 B）；均按唐诗/宋词页面结构克隆并改前缀、字段与文案。
+- 首页 assets/app.js：FEATURES 在宋词后新增「毛泽东诗词」（74 题 78 首 · 按诗体与词牌检索）与「纳兰词」（348 首 · 101 个词牌 · 按词牌与词题检索）；openFeature 增加 mao→mao.html、nalan→nalan.html；index.html 引用 app.js?v=13，服务区说明补入两集名称。
+- 修复过程中发现并修正的小问题：mao.js 继承唐诗的两种正文函数导致重复声明，组诗显示被合并成「其一山，」→ 改为逐行 bodyText；mao.js 统计「74 首」→ data.poemCount 78 首；mao.html/nalan.html 静态占位「共 320 首/共 280 首」→ 共 74 题/共 348 首。
+
+### 音频（听录音）
+- 沿用唐诗/宋词做法：视频制作/_cache/gen_mao_nalan_audio.py 用 edge_tts（zh-CN-XiaoxiaoNeural，rate -5%，并发 6，失败重试 4 次）生成并写入 manifest；视频制作/_cache/upload_mao_nalan_audio.py 上传 R2。
+- 生成结果：maoshi 74/74 个 mp3（12,236,832 B）；nalanci 348/348 个 mp3（49,865,184 B）；manifest：mao_audio_manifest.jsonl、nalan_audio_manifest.jsonl。
+- 上传 R2：maoshi/ 74/74、nalanci/ 348/348（DONE）；实测 https://audio.bingxue2026.com/maoshi/001_poem.mp3、maoshi/074_poem.mp3、nalanci/001_poem.mp3、nalanci/348_poem.mp3 及 r2.dev 回退域均 200 audio/mpeg。
+
+### 测试与部署
+- 测试脚本：视频制作/_cache/_test_home_round15.mjs（本地 8777 静态服务 + 无头 Edge 9227；BASE 环境变量切线上）。
+- 本地 ok:true、errors []：首页 10 张服务卡含毛泽东诗词/纳兰词；点击进入两页；毛 24→74 题加载；体裁筛选词 33、正文搜索「沁园春」得 2 题；详情/赏析占位/Esc 分层；014 组诗正文逐行「其一\n山，」「其三\n山，」；纳 24→72 首加载；浣溪沙 40、正文搜索「人生若只如初见」命中 1 首；#348 郊游联句含陈维崧；手机 390 两页及详情弹窗横向溢出均为 0。
+- 前端提交 fa73fcf「第十五轮：毛泽东诗词（74题78首）与纳兰词（348首）接入首页」并 push origin main；Cloudflare 自动部署后线上测试（BASE=https://test.bingxue2026.com/）ok:true、errors []（实际路径为 /mao、/nalan 的 pretty URL；测试已兼容 .html 与无扩展名）。
+- 截图：视频制作/_cache/home_r15_services.png、home_r15_mao_desktop.png、home_r15_nalan_desktop.png、home_r15_mao_mobile.png、home_r15_nalan_mobile.png、home_r15_mao_mobile_detail.png、home_r15_nalan_mobile_detail.png。
+
+### 未接入/遗留
+- 毛泽东诗词解析文件夹与纳兰词解析文件夹在本轮开始与结束时均未在工作区、桌面或 E:\古诗词学习 中找到（根目录只有 毛泽东诗词/毛泽东诗词全集.txt、纳兰词/纳兰词全集.txt；现有解析目录只有唐诗三百首解析、唐诗三百首解析副本、宋词三百首_赏析）；两页赏析按钮目前显示占位「这首…的解析内容正在整理中，稍后再来查看。」。等文件夹出现后按唐诗/宋词方式接入 analysis.js 并去掉占位。
+- 鼠标 CDP 点击首页卡在测试中不触发导航（element.click() 正常，线上实际点击页面能正常跳转；原因未查明），测试改用 element.click()。
+- 未改动主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、唐诗三百首.txt、宋词三百首.txt、宋词三百首_赏析/*.txt、毛泽东诗词全集.txt、纳兰词全集.txt 等只读源文件。
