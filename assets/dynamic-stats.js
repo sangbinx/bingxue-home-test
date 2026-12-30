@@ -265,18 +265,21 @@
     });
   }
 
-  function applyIntroAndBand(d, doc) {
-    setText('.tf-intro-text',
-      '冰雪，写诗十余年。这里收录诗人冰雪自 ' + d.firstDateCn + ' 至今创作的原创诗词 ' + d.total +
-      ' 首，涵盖五绝、五律、七绝、七律与众多词牌，坚持连续日更，每天一首「往日今朝」，并配以朗诵、赏析与节气诗笺。全部作品均为诗人冰雪原创。',
-      doc);
+  function setBandNumber(item, id, val) {
+    if (!item) return;
+    var strong = item.querySelector('strong');
+    if (strong) { strong.id = id; strong.textContent = val; }
+  }
 
+  function applyIntroAndBand(d, doc) {
+    /* 首页介绍文案由用户手工维护，脚本不再覆盖整段文字 */
     var items = qa('.tf-data-band .tf-data-item', doc);
     if (items.length >= 4) {
-      items[0].innerHTML = '<strong id="tfStatFirstDate">' + esc(d.firstDate) + '</strong><span>自这一天起，日日有诗</span>';
-      items[1].innerHTML = '<strong id="tfStatTotal">' + d.yearSpan + ' 年 ' + d.total + ' 首</strong><span>均为诗人冰雪原创</span>';
-      items[2].innerHTML = '<strong id="tfStatStreak">' + esc(d.streakLabel) + '</strong><span>' + esc(d.streakDesc) + '</span>';
-      items[3].innerHTML = '<strong id="tfStatDays">' + d.dayBasis + ' 天</strong><span>一年 ' + d.dayBasis + ' 天，天天有往日今朝</span>';
+      /* 仅更新数字，不覆盖用户改写的说明文字 */
+      setBandNumber(items[0], 'tfStatFirstDate', d.firstDate);
+      setBandNumber(items[1], 'tfStatTotal', d.yearSpan + ' 年 ' + d.total + ' 首');
+      setBandNumber(items[2], 'tfStatStreak', d.streakLabel);
+      setBandNumber(items[3], 'tfStatDays', d.dayBasis + ' 天');
     }
   }
 
@@ -321,12 +324,7 @@
         return '<button type="button" class="tf-year-btn" data-year="' + esc(y) + '" aria-pressed="false">' + esc(y) + '</button>';
       }).join('');
     }
-    setText('#calendar .section-desc',
-      d.firstYear + '—' + d.lastYear + ' 年度时光轴，按创作日期着色：有诗的日子点亮朱印。点某一天，可读当日原创诗与同月同日跨年对照。数据来自本地诗库，零额外请求。',
-      doc);
-    setText('#crossyears .section-desc',
-      '同一天月日，不同年份的冰雪原创诗并排而立。切换月日，看 ' + d.yearSpan + ' 年同一天的诗意流转。',
-      doc);
+    /* 日历与跨年对照的说明文字由用户手工维护，脚本不再覆盖 */
   }
 
   function applyCounts(d, doc) {
@@ -344,20 +342,7 @@
     setText('#aboutTotal', d.total, doc);
     setText('#footerTotal', d.total, doc);
 
-    qa('#about .about-text p', doc).forEach(function (el) {
-      if (el.textContent.indexOf('馆藏原创诗词') < 0) return;
-      el.textContent = '冰雪，写诗十余年。冰雪诗词是诗人冰雪的原创诗词数字馆，馆藏原创诗词 ' + d.total +
-        ' 首，自 ' + d.firstDate + ' 起连续日更 ' + d.yearSpan + ' 年至今，涵盖五绝、五律、七绝、七律与众多词牌，并收录朗诵与赏析内容。';
-    });
-    qa('.footer-note', doc).forEach(function (el) {
-      if (el.textContent.indexOf('收录诗人冰雪原创诗词') < 0) return;
-      el.textContent = '冰雪，写诗十余年。收录诗人冰雪原创诗词 ' + d.total + ' 首，' +
-        d.firstYear + ' 至 ' + d.lastYear + ' 连续日更，涵盖五绝、五律、七绝、七律与众多词牌。';
-    });
-    qa('.footer-bottom span', doc).forEach(function (el) {
-      if (el.textContent.indexOf('©') < 0) return;
-      el.textContent = '© ' + d.copyrightYear + ' 冰雪诗词 · 均为诗人冰雪原创 · 每天一首';
-    });
+    /* 关于、页脚说明与版权行由用户手工维护，脚本仅更新上面的 #aboutTotal / #footerTotal 数字 */
   }
 
   function apply(poems, rankings, doc) {

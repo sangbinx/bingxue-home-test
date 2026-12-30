@@ -640,7 +640,7 @@
     var stage = $('#tfDailyStage');
     if (!stage) return;
     if (!quizData || !Array.isArray(quizData.q) || !quizData.q.length) {
-      stage.innerHTML = '<div class="tf-empty-note">题库暂不可用，可继续玩「诗句填空」与「飞花令接诗」。</div>';
+      stage.innerHTML = '<div class="tf-empty-note">题库暂不可用，可继续玩「诗句填空」。</div>';
       return;
     }
     var idx = forceRandom ? Math.floor(Math.random() * quizData.q.length) : (hashStr('bx-daily-' + dateStamp()) % quizData.q.length);
@@ -663,7 +663,7 @@
     function loadAndRender(random) {
       stage.innerHTML = '<div class="tf-empty-note">正在翻开今日题库…</div>';
       loadQuizData().then(function () { renderDaily(random); }).catch(function () {
-        stage.innerHTML = '<div class="tf-empty-note">题库暂不可用（离线浏览），可继续玩「诗句填空」与「飞花令接诗」。</div>';
+        stage.innerHTML = '<div class="tf-empty-note">题库暂不可用（离线浏览），可继续玩「诗句填空」。</div>';
       });
     }
     start.addEventListener('click', function () { loadAndRender(false); });
@@ -1078,7 +1078,8 @@
     safe(initCompare);
     safe(initFunDaily);
     safe(initFunBlank);
-    safe(initFunFeihua);
+    // 飞花令接诗暂时停用：入口已注释，保留代码待后续完善
+    // safe(initFunFeihua);
     safe(initPrint);
     safe(initDialogEnhancements);
     safe(initCompatFixes);
