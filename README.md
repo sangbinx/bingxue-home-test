@@ -609,3 +609,21 @@
 - 修复后本地复测：_test_home_round19.mjs exit 0、ok:true、errors []；_test_home_round13.mjs exit 0、ok:true、errors []（编辑弹窗可真实点击打开并关闭）。待 commit/push 后线上复测。
 - 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件。
 
+## 第二十轮（2026-12-30）：首页用户文案全部生效、注释飞花令、删除 7 页统计胶囊
+
+### 用户要求与边界
+- 用户 m23062：按本地 index1.html（改前备份）对照 index.html（用户改完），让首页文案全部真正生效；飞花令接诗先注释不删除；删除唐诗/宋词/毛诗/纳兰/红楼/唐前/元明清 7 页顶部统计胶囊。
+- 本轮只改 `首页改造测试版`，未改主站、诗词馆、唐风宋雨、规范格式库等；用户本地 `index1.html` 保持未跟踪、不提交。
+
+### 改动
+- `index.html`：保留用户全部文案；趣味互动描述去掉飞花令；`tfFunFeihua` 卡片整段用 HTML 注释包住；`dynamic-stats.js?v=2`、`tangfeng.js?v=2`。
+- `assets/dynamic-stats.js`：`applyIntroAndBand` 不再覆盖 `.tf-intro-text`，4 项数据条只更新 `strong` 数字；`applyCalendar` 不再覆盖 `#calendar`/`#crossyears` 的 `.section-desc`；`applyCounts` 不再覆盖 about 段落、`.footer-note`、`.footer-bottom span`（仅保留 `#aboutTotal`/`#footerTotal` 更新）。
+- `assets/tangfeng.js`：注释 `safe(initFunFeihua)` 保留代码；题库不可用文案去掉飞花令。
+- 7 个子页删除统计胶囊容器：`ts-stats/sc-stats/ms-stats/nl-stats/hlm-stats/tq-stats/ymq-stats`，对应 JS/CSS 保留。
+- 备份：`视频制作/_cache/首页改造测试版_备份_第二十轮_20261230/`。
+
+### 测试与部署
+- 本地与线上（`BASE=https://test.bingxue2026.com/`）运行 `视频制作/_cache/_test_home_round20.mjs`：exit 0、ok:true、errors []；首页用户文案生效、飞花令卡片/输入不存在且趣味区不显示飞花令、7 子页统计胶囊 0、桌面无横向溢出、测试站仍 `noindex,nofollow`。
+- 提交 `df798ec` 已 push `origin main`；Cloudflare 测试站已自动部署并生效。
+- 未改主站 bingxue2026.com、诗词馆、唐风宋雨、规范格式库、宋词三百首.txt 及赏析源文件。
+
