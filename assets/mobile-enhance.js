@@ -51,18 +51,29 @@
     var links = [
       ['#today', '往日今朝'], ['#calendar', '创作日历'], ['#crossyears', '跨年对照'],
       ['#solar', '节气诗词'], ['#compare', '对照品读'], ['#fun', '趣味互动'],
-      ['#library', '诗词总览'], ['#picks', '诗词优选'], ['#challenge', '挑战答题']
+      ['#library', '诗词总览'], ['#picks', '诗词优选'], ['#themes', '主题诗词'],
+      ['#services', '诗词探索'], ['#challenge', '挑战答题']
     ];
+    var actions = [['talk', '诗词交流'], ['original', '原站入口']];
     var bar = document.createElement('nav');
     bar.className = 'tf-mobile-quickbar';
     bar.setAttribute('aria-label', '手机快捷跳转');
     bar.innerHTML = links.map(function (it) {
       return '<a href="' + it[0] + '">' + it[1] + '</a>';
+    }).join('') + actions.map(function (it) {
+      return '<button type="button" class="tf-quick-action" data-quick-action="' + it[0] + '">' + it[1] + '</button>';
     }).join('');
     var header = $('#siteHeader');
     if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
     else document.body.insertBefore(bar, document.body.firstChild);
 
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-quick-action]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-quick-action');
+      var target = document.getElementById(act === 'talk' ? 'headerTalkBtn' : 'headerOriginalBtn');
+      if (target) target.click();
+    });
     var chips = Array.prototype.slice.call(bar.querySelectorAll('a'));
     var ticking = false;
     function updateActive() {

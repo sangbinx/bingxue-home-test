@@ -470,7 +470,7 @@
         '<div class="pick-title">' + escapeHtml(p.title) + '</div>' +
         '<div class="pick-meta">' + escapeHtml(p.date) + ' · 第 ' + p.poem_id + ' 首</div>' +
         '<p class="pick-excerpt">' + escapeHtml(lines) + '</p>' +
-        '<span class="pick-foot"><span>品读</span><span class="read-link">→</span></span>' +
+        '<span class="pick-foot"><span>品读全文与朗诵</span><span class="read-link">→</span></span>' +
         '</button>';
     }).join('') : '<div class="empty-state"><strong>暂无优选数据</strong></div>';
     $('#picksHint').textContent = label + '榜单 · 共 ' + poems.length + ' 首 · 第 ' + (state.pickPage + 1) + ' / ' + totalPages + ' 批';
@@ -485,7 +485,7 @@
       '<button type="button" class="fav-btn' + (fav ? ' is-active' : '') + '" data-fav="' + p.poem_id + '" aria-label="' + (fav ? '取消收藏' : '收藏') + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '♥' : '♡') + '</button></div>' +
       '<h3 class="card-title">' + escapeHtml(p.title) + '</h3>' +
       '<p class="card-excerpt">' + escapeHtml(lines) + '</p>' +
-      '<div class="card-footer"><span class="card-num">第 ' + p.poem_id + ' 首</span><span class="read-link">品读 <span aria-hidden="true">→</span></span></div>' +
+      '<div class="card-footer"><span class="card-num">第 ' + p.poem_id + ' 首</span><span class="read-link">品读全文与朗诵 <span aria-hidden="true">→</span></span></div>' +
       '</article>';
   }
 
@@ -640,7 +640,7 @@
   }
 
   function anyModalOpen() {
-    return ['#poemModal', '#editModal', '#analysisModal', '#shareModal', '#aiModal', '#quizModal', '#talkModal'].some(function (sel) {
+    return ['#poemModal', '#editModal', '#analysisModal', '#shareModal', '#aiModal', '#quizModal', '#talkModal', '#imageModal'].some(function (sel) {
       var m = $(sel);
       return m && !m.hidden;
     });
@@ -684,6 +684,46 @@
     renderModal();
   }
 
+  function poemImages(p) {
+    var all = window.BX_IMAGES || {};
+    var list = all[String(p && p.poem_id)];
+    return Array.isArray(list) ? list.filter(Boolean) : [];
+  }
+
+  function openImageModal(p) {
+    var modal = $('#imageModal');
+    if (!modal || !p) return;
+    var imgs = poemImages(p);
+    if (!imgs.length) return;
+    var bases = ['https://audio.bingxue2026.com/images/', 'https://pub-1f89bdd823e748d3b468bb1566f0c2a5.r2.dev/images/'];
+    var cells = imgs.map(function (file, i) {
+      var rel = encodeURIComponent(String(p.poem_id)) + '/' + encodeURIComponent(file);
+      var main = bases[0] + rel, fb = bases[1] + rel;
+      return '<a class="img-cell" href="' + main + '" target="_blank" rel="noopener"><img loading="lazy" src="' + main + '" data-fb="' + fb + '" alt="' + escapeHtml(p.title) + ' 配图 ' + (i + 1) + '"></a>';
+    }).join('');
+    modal.innerHTML =
+      '<div class="modal-backdrop" data-close-image></div>' +
+      '<div class="poem-modal image-modal" role="dialog" aria-modal="true" aria-labelledby="imageTitle">' +
+        '<button type="button" class="modal-close" data-close-image aria-label="关闭">✕</button>' +
+        '<div class="modal-scroll">' +
+          '<div class="modal-kicker">第 ' + p.poem_id + ' 首 · 配图</div>' +
+          '<h2 class="modal-title" id="imageTitle">' + escapeHtml(p.title) + '</h2>' +
+          '<p class="modal-byline">共 ' + imgs.length + ' 张配图 · 点击图片查看原图</p>' +
+          '<div class="img-grid">' + cells + '</div>' +
+        '</div>' +
+      '</div>';
+    modal.hidden = false;
+    syncBodyModal();
+  }
+
+  function closeImageModal() {
+    var modal = $('#imageModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    modal.innerHTML = '';
+    syncBodyModal();
+  }
+
   function renderModal() {
     var p = state.currentPoem;
     if (!p) return;
@@ -711,6 +751,7 @@
             '<button type="button" class="btn btn-secondary' + (fav ? ' is-fav' : '') + '" data-fav="' + p.poem_id + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
             '<button type="button" class="btn btn-share" data-modal-action="share">分享卡片</button>' +
             '<button type="button" class="btn btn-ghost" data-modal-action="talk">💬 留言交流</button>' +
+            (poemImages(p).length ? '<button type="button" class="btn btn-ghost" data-modal-action="images">查看图片(' + poemImages(p).length + ')</button>' : '') +
             '<button type="button" class="btn btn-ghost" data-modal-action="edit">✏️ 编辑诗词</button>' +
           '</div>' +
           '<div class="modal-nav">' +
@@ -1783,6 +1824,7 @@
       else if (act === 'share') openShareModal(p);
       else if (act === 'copy') copyText(poemFullText(p), '已复制全文');
       else if (act === 'talk') { if (window.BXTalk) window.BXTalk.open({ poemId: p.poem_id, poemTitle: p.title }); }
+      else if (act === 'images') openImageModal(p);
       else if (act === 'edit') openEditModal(p);
     });
 
@@ -1829,6 +1871,19 @@
         if (group) group.hidden = e.target.value !== '5';
       }
     });
+    var imageModal = $('#imageModal');
+    if (imageModal) {
+      imageModal.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close-image]')) closeImageModal();
+      });
+      imageModal.addEventListener('error', function (e) {
+        var im = e.target;
+        if (im && im.tagName === 'IMG') {
+          var fb = im.getAttribute('data-fb');
+          if (fb && im.src !== fb) im.src = fb;
+        }
+      }, true);
+    }
     $('#shareModal').addEventListener('click', function (e) {
       if (e.target.closest('[data-close-share]')) { closeShareModal(); return; }
       var action = e.target.closest('[data-share-action]');
@@ -1853,7 +1908,9 @@
         var shareModal = $('#shareModal');
         var analysisModal = $('#analysisModal');
         var aiModal = $('#aiModal');
-        if (shareModal && !shareModal.hidden) closeShareModal();
+        var imageModal = $('#imageModal');
+        if (imageModal && !imageModal.hidden) closeImageModal();
+        else if (shareModal && !shareModal.hidden) closeShareModal();
         else if (analysisModal && !analysisModal.hidden) closeAnalysisModal();
         else if (aiModal && !aiModal.hidden) closeAiModal();
         else if (!$('#poemModal').hidden) closeModal();

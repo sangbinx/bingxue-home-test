@@ -788,3 +788,13 @@ button { -webkit-tap-highlight-color: transparent; }
   #talkModal .talk-body { padding: 12px 14px calc(22px + env(safe-area-inset-bottom)); }
 }
 
+
+
+/* Round 21: poem images modal */
+.img-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.img-cell { display: block; border: 1px solid rgba(0,0,0,.08); border-radius: 12px; overflow: hidden; background: #f4f1e8; text-decoration: none; }
+.img-cell img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; background: #f4f1e8; }
+@media (max-width: 680px) {
+  .img-grid { grid-template-columns: 1fr; }
+  .img-cell img { max-height: 60vh; }
+}

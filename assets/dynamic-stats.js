@@ -303,7 +303,7 @@
       return '<article class="tf-recent-item">' +
         '<h3><a href="' + url + '">' + esc(p.title) + '</a></h3>' +
         '<p class="tf-recent-meta">' + esc(p.date) + ' · 文 / 冰雪 · 第 ' + esc(p.id) + ' 首</p>' +
-        '<p class="tf-recent-body">' + excerptHtml(p.body, 8, 200) + '</p>' +
+        '<p class="tf-recent-body">' + excerptHtml(p.body, 3, 90) + '</p>' +
         '<a class="tf-recent-more" href="' + url + '">品读全文与朗诵 →</a>' +
         '</article>';
     }).join('');
