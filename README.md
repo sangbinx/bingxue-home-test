@@ -679,3 +679,8 @@
 ### 备份与只读范围
 - 备份：视频制作/_cache/首页改造测试版_备份_第二十二轮_20261230/（14 个已跟踪改动文件改前 HEAD 版本 + new_files/ 中 5 个新建文件副本 + README）。
 - 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件；用户本地 index1.html 未跟踪未改动。
+
+### 提交与线上验证
+- 提交 97e0e6d「第二十二轮：全站数量日期动态化、节气节日、扶正分享卡片、A4竖排修复、六一、本地优选榜、视频卡文案」（20 files changed, +807/-34）已 push origin main，Cloudflare 自动部署到 test.bingxue2026.com。
+- 线上 BASE=https://test.bingxue2026.com/ 实测 exit 0、ok:true、errors []：首页 intro 动态显示「2019 年 9 月 2 日 / 2103 / 90 个词牌」，about/footer/calendar/crossyears/服务卡文案全部动态；节气节日按钮、五一→六一→七一（点击六一匹配 146 首展示前 12 首）；.poem-slip 扶正；视频卡「更多视频，搜抖音号，爷孙诗语」；youxuan 首页入口与探索卡均到 https://test.bingxue2026.com/youxuan（youxuan.html 经 Workers 307 到 clean URL），398/185/213、无 2042，点欣赏开弹窗 URL 留在 /youxuan，独立诗页链接 poem/857.html；7 个子页数量/日期动态正确；长诗 #171 竖排屏幕与打印媒体仿真均无横向溢出（sheetW=793.69、bodySW=550=bodyCW、sheetH=1122.52 ≤ A4）；手机 390 无溢出、quickbar 13 项含节气节日、卡片 3 行。测试脚本期望同步兼容 clean URL，本地同样 exit 0、ok:true。
+- 本地/线上测试脚本：视频制作/_cache/_test_home_round22.mjs；回归 _test_home_round21.mjs、_test_home_round20.mjs 本地均通过。
