@@ -325,10 +325,6 @@
 .theme-filter-title-wrap { flex: 1; min-width: 220px; }
 .pick-tab[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--tf-seal); }
 
-/* 首页不暴露编辑/改口令入口（app.js 在诗卡弹窗内动态生成的编辑按钮也一并屏蔽） */
-.poem-modal [data-modal-action="edit"],
-.poem-modal [data-edit-entry] { display: none !important; }
-
 /* A4 诗笺打印弹窗 */
 .tf-print-modal { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; padding: 20px; }
 .tf-print-modal[hidden] { display: none !important; }

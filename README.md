@@ -603,5 +603,9 @@
 - 脚本：视频制作/_cache/_test_home_round19.mjs（本地 Node 8777 + 无头 Edge 9227）。
 - 结果：exit 0、ok:true、errors []。验证项：首页 head 测试版标题 + noindex,nofollow + 无 canonical/JSON-LD/og；BXApp/BXTangFeng 存在；heroId≠19；setHero(19) 被 guard 替换为 116；setHero(110) 双栏 select/orig/link 同步；节气/节庆显示「共 N 首，展示前 12 首」；填空选项来自唐诗三百首/宋词三百首且反馈带出处；飞花令显示「字令」、含经典链接、无「原创」字样、同字重复分数不变（270）；弹窗编辑按钮可打开 #editModal 无阻挡；静态页 poem/110 无 canonical/JSON-LD/poem-dynamic、有上下篇、有 BX_MEDIA_INDEX；poem/2111 赏析按钮「暂无赏析」且 disabled；手机 390 无横向溢出。
 - 截图：视频制作/_cache/home_r19_mobile.png。
+
+### 收尾修复（真实鼠标点击回归）
+- 回归测试 _test_home_round13.mjs 用真实 CDP 鼠标坐标点击「编辑诗词」超时，定位到 tangfeng.css 仍残留从唐风宋雨复制的规则：.poem-modal [data-modal-action="edit"], .poem-modal [data-edit-entry] { display: none !important; }。已删除该规则，index.html 引用 tangfeng.css?v=2；round19 测试的 modalEdit 断言补充按钮可见性（display 不为 none 且宽度 > 0）。
+- 修复后本地复测：_test_home_round19.mjs exit 0、ok:true、errors []；_test_home_round13.mjs exit 0、ok:true、errors []（编辑弹窗可真实点击打开并关闭）。待 commit/push 后线上复测。
 - 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件。
 
