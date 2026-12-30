@@ -654,3 +654,28 @@
 - 本地测试：视频制作/_cache/_test_home_round21.mjs（本地 8781 + 无头 Edge 9234）exit 0、ok:true、errors []。验证：手机 390 顶部导航/动作隐藏、品牌居中（delta 0）；quickbar 13 项（往日今朝…诗词优选、主题诗词、诗词探索、挑战答题、诗词交流、原站入口）；按钮底色 #cfe2d3；hero 6 按钮两排（3+3）；年份 8 个/月份 12 个横滑；12 张近期卡片 3 行 + 品读全文与朗诵；弹窗和静态诗页均有编辑入口、有图显示查看图片、无图诗 2111 不显示且赏析为「暂无赏析」；编辑表单 mock 保存成功（不触碰生产 D1）；无横向溢出。
 - 提交 5516990 已 push origin main（经 视频制作/_cache/_ghproxy.mjs）。Cloudflare 线上部署后 BASE=https://test.bingxue2026.com/ 复跑 _test_home_round21.mjs 同样 exit 0、ok:true、errors []。
 - 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件；用户本地 index1.html 未跟踪未改动。
+
+## 第二十二轮（2026-12-30）：数量日期全站动态、节气节日、卡片扶正、A4 竖排修复、六一、本地优选榜、视频卡文案
+
+### 用户要求
+- m23541：①全站涉及诗词库数量与创作日期的文案全部从诗词库实际数据动态取值（指出优选处仍显示旧的 2042）；②首页顶部横滑按钮「节气诗词」改「节气节日」；③往日今朝下方的分享卡片不要倾斜，打开即扶正；④A4 打印横排/竖排，竖排长诗不能溢出界面；⑤节庆轴「五一」与「七一」之间补「六一」；⑥「查看完整优选榜」里点「欣赏」不得跳回旧主站首页；⑦视频播放厅卡片加「更多视频，搜抖音号，爷孙诗语」。
+
+### 改动文件
+- index.html：introduction/about/footer/calendar/crossyears 的数字与日期改为 data-dyn 占位（firstDateCn/total/tuneCount/firstDotDate/firstYear/lastYear/yearRange/yearSpanCn）；tfFestivalRail 五一后插入六一；资源版本 style.css?v=11、tangfeng.css?v=4、mobile-enhance.css?v=3、collection_stats.js?v=1、dynamic-stats.js?v=4、app.js?v=19、tangfeng.js?v=3、mobile-enhance.js?v=3。
+- assets/dynamic-stats.js：compute 新增 tuneCount（按实际 genre 去除五古/七古等诗体后统计词牌，当前 90）、yearSpanCn、yearRange、firstDotDate；新增 applyBoundSpans 按 [data-dyn] 只更新数据片段，保留用户手写文案；firstDateCn 规范为「2019 年 9 月 2 日」。
+- assets/page-stats.js（新建）+ 7 子页（tangshi/songci/mao/nalan/hongloumeng/tangqian/yuanmingqing.html）末尾接入：按各页实际数据全局变量动态更新 lead、全部 X（N）按钮、空状态、页脚、搜索 placeholder 与 meta description。
+- data/collection_stats.js（新建）+ index.html 引入 + assets/app.js fillFeatureCounts()：首页诗词探索服务卡的数量从由实际子页数据汇总的 BX_COLLECTION_STATS 填入（唐诗 320/77、宋词 280/83/167、毛泽东 74 题 78 首、纳兰 348/101、红楼 123/31、唐前 4291/5/127、元明清 23666/164）。
+- assets/app.js：openFeature('youxuan') 优先跳本地 youxuan.html；renderServices 的视频播放厅卡片增加「更多视频，搜抖音号，爷孙诗语」。
+- youxuan.html / assets/youxuan.js / assets/youxuan.css（新建）：测试版本地完整优选榜，读取 data/library.js 实时显示 398（精品 185 + 优秀 213）与全库 2103 首、创作日期范围；支持精品/优秀切换、搜索、体裁筛选、排序、分页；卡片「欣赏」打开本页弹窗，品读/赏析/朗诵/独立诗页均留在测试站，不再跳主站旧 youxuan。
+- assets/tangfeng.js：FESTIVALS 增加六一（06.01，含儿童节/孩子/孩童/孙儿等关键词），节庆年份注释改为从 POEMS 实际日期动态汇总；新增 fitPrintSheet()，竖排时按可用宽度自动缩小字号防溢出，切方向/窗口尺寸变化时重算。
+- assets/tangfeng.css：竖排打印修复——@page A4 margin 0，打印时 html/body/对话框/纸张统一 210mm，sheet 保持 16mm 18mm 内边距、min-height 297mm，竖排正文沿用 flex 可用高度并 overflow visible；打印媒体仿真下长诗 #171（644 字）sheetW=793.69、bodySW=550=bodyCW=550、sheetH=1122.52（一页 A4 内）。
+- assets/style.css：.poem-slip 与 .hero-art::before 去掉倾斜旋转（transform:none），手机端同步不旋转；新增 .service-video-note 样式。
+- assets/mobile-enhance.js：顶部横滑按钮文案「节气诗词」→「节气节日」。
+
+### 测试
+- 新增 视频制作/_cache/_test_home_round22.mjs（本地 8782 + 无头 Edge 9235，BASE 可切线上）：本地 exit 0、ok:true、errors []。验证首页动态 2019 年 9 月 2 日/2103/90 个词牌、8 年 2103 首；about/footer/日历/跨年/搜索 placeholder 动态；.poem-slip transform none；节气节日按钮；节庆顺序 五一→六一→七一、点六一有匹配；视频卡文案；本地 youxuan 398/185/213、无 2042、点「欣赏」弹窗且 URL 仍为 youxuan.html、独立诗页链接 poem/857.html；7 子页 lead/按钮/footer/meta 全部正确；长诗 #171 竖排屏幕与 print 媒体仿真均无横向溢出且打印纸高 ≤ A4；手机 390 无溢出。
+- 回归：_test_home_round21.mjs 更新横滑按钮旧断言为「节气节日」后本地 ok:true；_test_home_round20.mjs 更新词牌 94→90 后本地 ok:true；均 errors []。
+
+### 备份与只读范围
+- 备份：视频制作/_cache/首页改造测试版_备份_第二十二轮_20261230/（14 个已跟踪改动文件改前 HEAD 版本 + new_files/ 中 5 个新建文件副本 + README）。
+- 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件；用户本地 index1.html 未跟踪未改动。

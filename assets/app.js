@@ -46,17 +46,30 @@
     { key: 'youxuan', title: '诗词优选', desc: '', icon: 'rank' },
     { key: 'poems', title: '诗词目录', desc: '', icon: 'book' },
     { key: 'player', title: '视频播放厅', desc: '爷孙诗语 · 爷孙健身', icon: 'player', videoLinks: true },
-    { key: 'tangshi', title: '唐诗300首', desc: '320 首 · 77 位诗人 · 按诗体与作者检索', icon: 'scroll' },
-    { key: 'songci', title: '宋词300首', desc: '280 首 · 83 位词人 · 按词牌与作者检索', icon: 'music' },
-    { key: 'mao', title: '毛泽东诗词', desc: '74 题 78 首 · 按诗体与词牌检索', icon: 'scroll' },
-    { key: 'nalan', title: '纳兰词', desc: '348 首 · 101 个词牌 · 按词牌与词题检索', icon: 'music' },
-    { key: 'hongloumeng', title: '红楼梦诗词', desc: '123 篇 · 31 位作者 · 附赏析与朗读', icon: 'scroll' },
-    { key: 'yuanmingqing', title: '元明清诗词', desc: '23666 首 · 164 位作者 · 按朝代与作者检索', icon: 'book' },
-    { key: 'tangqian', title: '唐前诗词', desc: '4291 首 · 5 个时代 · 按时代与作者检索', icon: 'book' },
+    { key: 'tangshi', title: '唐诗300首', desc: '', icon: 'scroll' },
+    { key: 'songci', title: '宋词300首', desc: '', icon: 'music' },
+    { key: 'mao', title: '毛泽东诗词', desc: '', icon: 'scroll' },
+    { key: 'nalan', title: '纳兰词', desc: '', icon: 'music' },
+    { key: 'hongloumeng', title: '红楼梦诗词', desc: '', icon: 'scroll' },
+    { key: 'yuanmingqing', title: '元明清诗词', desc: '', icon: 'book' },
+    { key: 'tangqian', title: '唐前诗词', desc: '', icon: 'book' },
     { key: 'study', title: '学习中心', desc: '语文 · 英语 · 天文 · 地理闯关', icon: 'study' },
     { key: 'talk', title: '诗词交流区', desc: '留言互动 · 分享读诗 · 朗诵配图', icon: 'chat' },
     { key: 'ai', title: 'AI写诗', desc: '输入关键词，现场生成一首诗词', icon: 'ai' }
   ];
+  function fillFeatureCounts() {
+    var CS = window.BX_COLLECTION_STATS || {};
+    var map = {};
+    if (CS.tangshi) map.tangshi = CS.tangshi.count + ' 首 · ' + CS.tangshi.authors + ' 位诗人 · 按诗体与作者检索';
+    if (CS.songci) map.songci = CS.songci.count + ' 首 · ' + CS.songci.authors + ' 位词人 · 按词牌与作者检索';
+    if (CS.mao) map.mao = CS.mao.entries + ' 题 ' + CS.mao.count + ' 首 · 按诗体与词牌检索';
+    if (CS.nalan) map.nalan = CS.nalan.count + ' 首 · ' + CS.nalan.tunes + ' 个词牌 · 按词牌与词题检索';
+    if (CS.hongloumeng) map.hongloumeng = CS.hongloumeng.count + ' 篇 · ' + CS.hongloumeng.authors + ' 位作者 · 附赏析与朗读';
+    if (CS.yuanmingqing) map.yuanmingqing = CS.yuanmingqing.count + ' 首 · ' + CS.yuanmingqing.authors + ' 位作者 · 按朝代与作者检索';
+    if (CS.tangqian) map.tangqian = CS.tangqian.count + ' 首 · ' + CS.tangqian.eras + ' 个时代 · 按时代与作者检索';
+    FEATURES.forEach(function (f) { if (map[f.key]) f.desc = map[f.key]; });
+  }
+  fillFeatureCounts();
 
   var state = {
     poems: [],
@@ -441,6 +454,7 @@
               '<button type="button" class="service-video-link" data-feature="player-videos">爷孙诗语</button>' +
               '<button type="button" class="service-video-link" data-feature="player-fitness">爷孙健身</button>' +
             '</span>' +
+            '<p class="service-video-note">更多视频，搜抖音号，爷孙诗语</p>' +
           '</span>' +
         '</div>';
       }
@@ -1419,6 +1433,7 @@
   function openFeature(key) {
     if (key === 'talk') { if (window.BXTalk) window.BXTalk.open(); return; }
     if (key === 'ai') { openAiModal(); return; }
+    if (key === 'youxuan') { window.location.href = 'youxuan.html'; return; }
     if (key === 'tangshi') { window.location.href = 'tangshi.html'; return; }
     if (key === 'songci') { window.location.href = 'songci.html'; return; }
     if (key === 'mao') { window.location.href = 'mao.html'; return; }

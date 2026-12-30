@@ -405,6 +405,7 @@
     { name: '元旦', md: '01.01', words: ['元旦', '新年', '新岁', '岁首', '迎新', '元日'] },
     { name: '春节', lunarDates: { 2019: '02.05', 2020: '01.25', 2021: '02.12', 2022: '02.01', 2023: '01.22', 2024: '02.10', 2025: '01.29', 2026: '02.17' }, words: ['春节', '除夕', '新春', '过年', '年夜', '爆竹', '拜年', '团圆', '春联', '守岁', '年味'] },
     { name: '五一', md: '05.01', words: ['五一', '劳动节', '劳动者', '劳动', '工装', '汗水'] },
+    { name: '六一', md: '06.01', words: ['六一', '儿童节', '儿童', '孩子', '孩童', '童稚', '幼儿园', '小朋友', '娇孙', '孙女', '孙儿', '童趣'] },
     { name: '七一', md: '07.01', words: ['七一', '建党', '党旗', '红船', '初心', '南湖'] },
     { name: '八一', md: '08.01', words: ['八一', '建军', '军旗', '解放军', '军营', '战友'] },
     { name: '教师节', md: '09.10', words: ['教师节', '恩师', '老师', '师恩', '讲台', '桃李', '园丁', '粉笔'] },
@@ -450,7 +451,9 @@
         box.innerHTML = '<p class="tf-solar-head">「' + esc(fest.name) + '」</p><p class="tf-empty-note">暂无匹配诗作，换个节庆日看看。</p>';
         return;
       }
-      var dateNote = fest.lunarDates ? '（按创作日期与农历对照 2019–2026、标题、正文与主题关键词匹配）' : '（按创作日期、标题、正文与主题关键词匹配）';
+      var allYears = POEMS.map(function (p) { return String(p.date || '').slice(0, 4); }).filter(function (y) { return /^\d{4}$/.test(y); }).sort();
+      var yearNote = allYears.length ? (allYears[0] + '–' + allYears[allYears.length - 1]) : '';
+      var dateNote = fest.lunarDates ? ('（按创作日期与农历对照 ' + yearNote + '、标题、正文与主题关键词匹配）') : '（按创作日期、标题、正文与主题关键词匹配）';
       box.innerHTML = '<p class="tf-solar-head">「' + esc(fest.name) + '」共 ' + total + ' 首原创诗，展示前 ' + list.length + ' 首' + dateNote + '</p>' +
         '<div class="tf-solar-grid">' + list.map(function (p) {
           return '<article class="tf-solar-card">' +
@@ -899,6 +902,20 @@
     modal.hidden = true;
     if (!$$('.modal-root').some(function (m) { return !m.hidden; })) document.body.classList.remove('modal-open');
   }
+  function fitPrintSheet() {
+    var sheet = $('#tfA4Sheet'), body = $('#tfA4Body');
+    if (!sheet || !body) return;
+    body.style.fontSize = '';
+    if (!sheet.classList.contains('is-vertical')) return;
+    var isSmall = window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+    var fs = isSmall ? 16 : 19;
+    while (fs > 7) {
+      body.style.fontSize = fs + 'px';
+      if (body.scrollWidth <= body.clientWidth + 1) break;
+      fs -= 0.5;
+    }
+    body.style.fontSize = fs + 'px';
+  }
   function applyOrient(o) {
     printState.orient = o === 'vertical' ? 'vertical' : 'horizontal';
     var sheet = $('#tfA4Sheet');
@@ -906,7 +923,13 @@
     $$('.tf-orient-btn').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-tf-orient') === printState.orient);
     });
+    fitPrintSheet();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(fitPrintSheet);
   }
+  window.addEventListener('resize', function () {
+    var pm = $('#printModal');
+    if (pm && !pm.hidden) fitPrintSheet();
+  });
   function poemFromShareModal() {
     if (window.BXApp && typeof window.BXApp.getSharePoem === 'function') {
       var sp = window.BXApp.getSharePoem();

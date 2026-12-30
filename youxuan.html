@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>诗词优选 · 冰雪诗词</title>
+<meta name="description" content="冰雪诗词诗词优选完整榜：精品与优秀两个榜单，数量与创作日期从全库实时读取。">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/seal.svg">
+<link rel="stylesheet" href="assets/youxuan.css?v=1">
+</head>
+<body>
+<header class="yx-header">
+  <div class="yx-header-inner">
+    <a class="yx-brand" href="index.html"><img src="assets/seal.svg" alt=""><span><strong>冰雪诗词</strong><small>诗词优选</small></span></a>
+    <a class="yx-back" href="index.html">← 返回首页</a>
+  </div>
+</header>
+<main class="yx-main">
+  <section class="yx-hero">
+    <div class="yx-kicker">EDITOR'S PICKS · 诗词优选</div>
+    <h1>诗词优选 · <span id="yxHeroTotal">398</span> 首精华</h1>
+    <p>精品与优秀两个榜单，从全库 <span id="yxAll">2103</span> 首原创诗词中反复推敲选出。</p>
+    <div class="yx-stats">
+      <span class="yx-pill">精品 <strong id="yxPremium">185</strong></span>
+      <span class="yx-pill">优秀 <strong id="yxExcellent">213</strong></span>
+      <span class="yx-pill">合计 <strong id="yxTotal">398</strong></span>
+    </div>
+  </section>
+  <section class="yx-panel">
+    <div class="yx-tabs" id="yxLevelTabs" role="tablist" aria-label="榜单类别">
+      <button type="button" class="yx-tab is-active" data-level="all" role="tab" aria-selected="true">全部 <small></small></button>
+      <button type="button" class="yx-tab" data-level="premium" role="tab" aria-selected="false">精品 <small></small></button>
+      <button type="button" class="yx-tab" data-level="excellent" role="tab" aria-selected="false">优秀 <small></small></button>
+    </div>
+    <div class="yx-filters">
+      <label class="yx-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="yxSearch" type="search" placeholder="按诗号、标题、正文搜索" aria-label="搜索优选诗词"></label>
+      <select id="yxGenre" aria-label="按体裁筛选"><option value="">全部体裁</option></select>
+      <select id="yxSort" aria-label="排序"><option value="rank">榜单顺序</option><option value="date">按创作日期</option><option value="id">按诗号</option></select>
+    </div>
+    <div class="yx-meta"><span id="yxFound"></span><span id="yxUpdated"></span></div>
+    <div class="yx-grid" id="yxGrid"></div>
+    <div class="yx-empty" id="yxEmpty" hidden><p>没有找到符合条件的优选诗词。</p><button type="button" class="yx-btn" id="yxResetBtn">清空筛选</button></div>
+    <div class="yx-more-wrap"><button type="button" class="yx-more" id="yxMore" hidden>再显示 24 首</button></div>
+  </section>
+</main>
+<div class="yx-modal" id="yxModal" hidden>
+  <div class="yx-modal-backdrop" data-yx-close></div>
+  <div class="yx-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="yxModalTitle">
+    <button type="button" class="yx-modal-x" data-yx-close aria-label="关闭">×</button>
+    <div class="yx-modal-meta" id="yxModalMeta"></div>
+    <h2 id="yxModalTitle"></h2>
+    <p class="yx-modal-sub" id="yxModalSub"></p>
+    <div class="yx-modal-body" id="yxModalBody"></div>
+    <div class="yx-modal-actions">
+      <button type="button" class="yx-btn yx-btn-primary" id="yxPlay">▶ 听朗诵</button>
+      <button type="button" class="yx-btn yx-btn-blue" id="yxAnalyze">赏解析</button>
+      <button type="button" class="yx-btn" id="yxCopy">复制全文</button>
+      <a class="yx-btn" id="yxPageLink" href="#">打开独立诗页 →</a>
+    </div>
+    <div class="yx-analysis" id="yxAnalysis" hidden></div>
+  </div>
+</div>
+<script src="data/media_index.js?v=1"></script>
+<script src="data/library.js?v=16" charset="UTF-8"></script>
+<script src="assets/youxuan.js?v=1"></script>
+</body>
+</html>

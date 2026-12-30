@@ -41,6 +41,18 @@
   function cmpDesc(a, b) {
     return a.date > b.date ? -1 : (a.date < b.date ? 1 : (Number(b.id) - Number(a.id)));
   }
+  function cnNum(n) {
+    var d = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    n = parseInt(n, 10);
+    if (!n || n < 0) return d[0];
+    if (n <= 10) return d[n];
+    if (n < 20) return '十' + d[n - 10];
+    if (n < 100) {
+      var a = Math.floor(n / 10), b = n % 10;
+      return d[a] + '十' + (b ? d[b] : '');
+    }
+    return String(n);
+  }
 
   /* 纯数据计算，可独立调用做验证：compute(poems, rankings) */
   function compute(poems, rankings) {
@@ -49,12 +61,15 @@
     var dated = [];
     var ids = [];
     var mdSet = Object.create(null);
+    var genreSet = Object.create(null);
     var yearCounts = Object.create(null);
     var yearMd = Object.create(null);
     var i, p, id, date, year, md;
 
     for (i = 0; i < raw.length; i++) {
       p = raw[i] || {};
+      var g = clean(p.genre);
+      if (g) genreSet[g] = true;
       id = String(p.poem_id == null ? '' : p.poem_id).trim();
       if (/^\d+$/.test(id)) ids.push(parseInt(id, 10));
       date = normalizeDate(p.date);
@@ -83,6 +98,9 @@
     var firstYear = firstDate ? parseInt(firstDate.slice(0, 4), 10) : 0;
     var lastYear = lastDate ? parseInt(lastDate.slice(0, 4), 10) : 0;
     var yearSpan = firstYear && lastYear ? (lastYear - firstYear + 1) : 0;
+    var yearRange = firstYear && lastYear ? (firstYear === lastYear ? String(firstYear) : firstYear + '—' + lastYear) : '';
+    var FORM_GENRES = { '五绝': 1, '五律': 1, '七绝': 1, '七律': 1, '五古': 1, '七古': 1 };
+    var tuneCount = Object.keys(genreSet).filter(function (x) { return !FORM_GENRES[x]; }).length;
 
     var years = Object.keys(yearCounts).sort(function (a, b) { return Number(a) - Number(b); });
     var yearCoverage = {};
@@ -147,7 +165,7 @@
 
     var firstParts = firstDate ? firstDate.split('.') : [];
     var firstDateCn = firstParts.length === 3
-      ? (firstParts[0] + ' 年 ' + parseInt(firstParts[1], 10) + ' 月 ' + parseInt(firstParts[2], 10) + '日')
+      ? (firstParts[0] + ' 年 ' + parseInt(firstParts[1], 10) + ' 月 ' + parseInt(firstParts[2], 10) + ' 日')
       : '';
     var copyrightYear = Math.max(lastYear || 0, new Date().getFullYear());
 
@@ -160,6 +178,9 @@
       firstYear: firstYear,
       lastYear: lastYear,
       yearSpan: yearSpan,
+      yearSpanCn: cnNum(yearSpan),
+      yearRange: yearRange,
+      tuneCount: tuneCount,
       years: years,
       yearCounts: yearCounts,
       yearCoverage: yearCoverage,
@@ -345,6 +366,36 @@
     /* 关于、页脚说明与版权行由用户手工维护，脚本仅更新上面的 #aboutTotal / #footerTotal 数字 */
   }
 
+  function applyBoundSpans(d, doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return;
+    var map = {
+      firstDate: d.firstDate,
+      firstDateCn: d.firstDateCn,
+      firstDotDate: d.firstDate,
+      total: String(d.total),
+      tuneCount: String(d.tuneCount),
+      firstYear: String(d.firstYear),
+      lastYear: String(d.lastYear),
+      yearSpan: String(d.yearSpan),
+      yearSpanCn: d.yearSpanCn,
+      yearRange: d.yearRange,
+      minPoemId: String(d.minPoemId),
+      maxPoemId: String(d.maxPoemId),
+      ranked: String(d.ranked),
+      premium: String(d.premium),
+      excellent: String(d.excellent),
+      copyrightYear: String(d.copyrightYear),
+      streakLabel: d.streakLabel,
+      dayBasis: String(d.dayBasis),
+      prep: String(d.firstYear ? d.firstYear - 1 : 0),
+      decadeSpan: String(d.firstYear && d.lastYear ? Math.floor((d.lastYear - d.firstYear) / 10) + 1 : 0)
+    };
+    qa('[data-dyn]', doc).forEach(function (el) {
+      var k = el.getAttribute('data-dyn');
+      if (k && Object.prototype.hasOwnProperty.call(map, k)) el.textContent = map[k];
+    });
+  }
+
   function apply(poems, rankings, doc) {
     var d = compute(poems, rankings);
     var target = doc || (typeof document !== 'undefined' ? document : null);
@@ -355,6 +406,7 @@
       guard(function () { applyRecentGrid(d, target); });
       guard(function () { applyCalendar(d, target); });
       guard(function () { applyCounts(d, target); });
+      guard(function () { applyBoundSpans(d, target); });
     }
     root.BXDynamicStats.data = d;
     return d;
