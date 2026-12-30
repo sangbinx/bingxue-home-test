@@ -110,6 +110,13 @@
   var searchTimer = null;
   var lastFocus = null;
   var analysisReq = 0;
+
+  function emitAudioEvent(type, source) {
+    try { window.dispatchEvent(new CustomEvent('bx:audio:' + type, { detail: { source: source || 'app' } })); } catch (e) {}
+  }
+  function emitHeroEvent(p) {
+    try { window.dispatchEvent(new CustomEvent('bx:hero', { detail: { poem: p } })); } catch (e) {}
+  }
   var aiReq = 0;
 
   function stripInvisible(s) {
@@ -300,6 +307,7 @@
     favBtn.classList.toggle('is-fav', fav);
     favBtn.setAttribute('aria-pressed', fav ? 'true' : 'false');
     favBtn.textContent = fav ? '♥ 已收藏' : '♡ 收藏';
+    emitHeroEvent(p);
   }
 
   function computeToday() {
@@ -963,12 +971,14 @@
         if (analysisAudio.ended) {
           try { analysisAudio.currentTime = 0; } catch (e) {}
         }
+        emitAudioEvent('play', 'analysis');
         var pr = analysisAudio.play();
         if (pr && typeof pr.catch === 'function') pr.catch(function (err) {
           if (err && err.name === 'NotAllowedError') toast('浏览器阻止了播放，请再点一次播放');
         });
       } else {
         analysisAudio.pause();
+        emitAudioEvent('pause', 'analysis');
       }
       updateAnalysisPlayUI();
       return;
@@ -983,6 +993,7 @@
     analysisAudio.src = urls[0];
     analysisAudio.load();
     updateAnalysisPlayUI();
+    emitAudioEvent('play', 'analysis');
     var pr = analysisAudio.play();
     if (pr && typeof pr.catch === 'function') pr.catch(function (err) {
       if (err && err.name === 'NotAllowedError') toast('浏览器阻止了播放，请再点一次播放');
@@ -1506,7 +1517,7 @@
     pid = String(pid);
     if (analysisAudioState) stopAnalysisAudio();
     if (state.playing && state.playing.pid === pid) {
-      if (audio.paused) audio.play().catch(function () {}); else audio.pause();
+      if (audio.paused) { audio.play().catch(function () {}); emitAudioEvent('play', 'recite'); } else { audio.pause(); emitAudioEvent('pause', 'recite'); }
       updatePlayerUI();
       return;
     }
@@ -1515,6 +1526,7 @@
     audio.src = urls[0];
     audio.load();
     updatePlayerUI();
+    emitAudioEvent('play', 'recite');
     var pr = audio.play();
     if (pr && typeof pr.catch === 'function') {
       pr.catch(function (err) {
@@ -1850,7 +1862,7 @@
 
     $('#playerPlay').addEventListener('click', function () {
       if (!state.playing) return;
-      if (audio.paused) audio.play().catch(function () {}); else audio.pause();
+      if (audio.paused) { audio.play().catch(function () {}); emitAudioEvent('play', 'recite'); } else { audio.pause(); emitAudioEvent('pause', 'recite'); }
       updatePlayerUI();
     });
     $('#playerProgress').addEventListener('input', function (e) {
@@ -1858,6 +1870,7 @@
       audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
     });
     $('#playerClose').addEventListener('click', function () {
+      if (!audio.paused) emitAudioEvent('pause', 'recite');
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
@@ -1885,6 +1898,34 @@
     if (sortEl) sortEl.value = 'date-desc';
     renderLibrary();
   }
+
+  function setHeroByPid(pid) {
+    var p = state.byId.get(String(pid));
+    if (!p) return false;
+    state.todayList = [p];
+    state.todayIndex = 0;
+    renderHero();
+    return true;
+  }
+  function getHero() { return currentHero(); }
+  function getPoem(pid) { return state.byId.get(String(pid)) || null; }
+  function getSharePoem() { return state.sharePoem || null; }
+  function stopAllAudio() {
+    var changed = false;
+    if (audio && !audio.paused) { audio.pause(); changed = true; }
+    if (analysisAudio && !analysisAudio.paused) { analysisAudio.pause(); changed = true; }
+    updatePlayerUI();
+    if (typeof updateAnalysisPlayUI === 'function') updateAnalysisPlayUI();
+    if (changed) emitAudioEvent('pause', 'stop');
+  }
+  window.BXApp = {
+    setHero: setHeroByPid,
+    getHero: getHero,
+    getPoem: getPoem,
+    getSharePoem: getSharePoem,
+    stopAllAudio: stopAllAudio,
+    resetFilters: resetFilters
+  };
 
   function init() {
     loadFavorites();

@@ -5,5 +5,6 @@ wrangler.toml
 .gitignore
 启动测试版.bat
 talkworker/
+_audit/
 poem-edit-worker/
 .admin-token

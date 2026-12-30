@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1b5e20">
 <title>冰雪诗词 · 首页改造测试版</title>
-<meta name="description" content="冰雪诗词全新首页：往日今朝、诗词总览、诗词优选、主题诗词与朗诵视频入口。">
+<meta name="description" content="冰雪诗词首页改造测试版：往日今朝、创作日历、跨年对照、二十四节气诗词、朗诵赏析、趣味互动、A4 诗笺打印。">
+<meta name="keywords" content="冰雪诗词,原创诗词,往日今朝,朗诵赏析,二十四节气诗词,诗笺打印">
+<meta name="author" content="冰雪">
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" type="image/png" href="assets/seal.svg">
+<link rel="icon" type="image/svg+xml" href="assets/seal.svg">
 <link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/tangfeng.css?v=1">
+<link rel="stylesheet" href="assets/mobile-enhance.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -19,10 +23,16 @@
       <img class="brand-seal" src="assets/seal.svg" alt="">
       <span class="brand-text">
         <strong>冰雪诗词</strong>
-        <small>每天一首 · 诗画古今</small>
+        <small>原创诗词 · 每天一首</small>
       </span>
     </a>
     <nav class="main-nav" aria-label="主导航">
+      <a class="nav-link" href="#today">往日今朝</a>
+      <a class="nav-link" href="#calendar">创作日历</a>
+      <a class="nav-link" href="#crossyears">跨年对照</a>
+      <a class="nav-link" href="#solar">节气诗词</a>
+      <a class="nav-link" href="#compare">对照品读</a>
+      <a class="nav-link" href="#fun">趣味互动</a>
       <a class="nav-link" href="#library">诗词总览</a>
       <a class="nav-link" href="#picks">诗词优选</a>
       <a class="nav-link" href="#themes">主题诗词</a>
@@ -37,53 +47,344 @@
 </header>
 
 <main id="main">
-  <section class="hero" id="today">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <div class="hero-meta-row">
-          <span class="date-chip" id="todayDate">正在翻开今日诗页…</span>
-          <span class="soft-chip" id="todayCount">往日今朝</span>
-        </div>
-        <div class="hero-poem-head">
-          <h1 class="hero-title" id="heroTitle">冰雪诗词</h1>
-          <p class="hero-byline" id="heroByline">文 / 冰雪</p>
-        </div>
-        <div class="hero-poem" id="heroBody">正在展卷…</div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="heroPlay">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            听朗诵
-          </button>
-          <button type="button" class="btn btn-blue" id="heroAnalyze">赏解析</button>
-          <button type="button" class="btn btn-secondary" id="heroCopy">复制全文</button>
-          <button type="button" class="btn btn-ghost" id="heroFav" aria-pressed="false">♡ 收藏</button>
-          <button type="button" class="btn-text" id="heroNext">下一首 →</button>
-        </div>
+  <section class="hero tf-hero" id="today">
+    <div class="container">
+      <div class="tf-hero-intro">
+        <p class="tf-eyebrow">唐风宋雨 · 原创诗词数字馆</p>
+        <h1 class="tf-site-h1">冰雪诗词 · 原创诗词数字馆</h1>
+        <p class="tf-intro-text">冰雪，写诗十余年。这里收录诗人冰雪自 2019 年 9 月 2 日至今创作的原创诗词 2103 首，涵盖五绝、五律、七绝、七律与众多词牌，坚持连续日更，每天一首「往日今朝」，并配以朗诵、赏析与节气诗笺。全部作品均为诗人冰雪原创。</p>
       </div>
 
-      <div class="hero-art">
-        <div class="poem-slip" id="heroSlip">
-          <svg class="slip-mountains" viewBox="0 0 360 280" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 250 C50 205 86 220 122 186 C154 155 186 168 216 196 C242 220 262 180 292 162 C324 142 342 168 360 150 L360 280 L0 280 Z" fill="#b7d6c3" opacity=".55"/>
-            <path d="M0 262 C44 236 78 246 112 222 C150 195 178 206 210 228 C246 252 280 214 314 208 C336 204 350 214 360 206 L360 280 L0 280 Z" fill="#9cc4e4" opacity=".42"/>
-            <path d="M0 272 C60 250 110 262 158 244 C208 225 248 248 292 238 C326 230 344 238 360 232 L360 280 L0 280 Z" fill="#efb6c3" opacity=".34"/>
-          </svg>
-          <div class="slip-sun" aria-hidden="true"></div>
-          <div class="slip-content">
-            <div class="slip-header"><span>冰雪诗词</span><span>bingxue2026.com</span></div>
-            <div class="slip-title" id="slipTitle">今日诗笺</div>
-            <div class="slip-lines" id="slipLines"></div>
-            <div class="slip-bottom">
-              <span class="slip-date" id="slipDate"></span>
-              <span class="slip-seal">冰雪</span>
+      <div class="tf-data-band" aria-label="原创与连续日更数据">
+        <div class="tf-data-item"><strong>2019.09.02</strong><span>自这一天起，日日有诗</span></div>
+        <div class="tf-data-item"><strong>8 年 2103 首</strong><span>均为诗人冰雪原创</span></div>
+        <div class="tf-data-item"><strong>2020—2022</strong><span>连续三年几乎日更</span></div>
+        <div class="tf-data-item"><strong>366 天</strong><span>一年 366 天，天天有往日今朝</span></div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-meta-row">
+            <span class="date-chip" id="todayDate">2026 年 12 月 30 日 · 星期三</span>
+            <span class="soft-chip" id="todayCount">往日今朝</span>
+          </div>
+          <div class="hero-poem-head">
+            <h2 class="hero-title" id="heroTitle">七绝·仰望韶山</h2>
+            <p class="hero-byline" id="heroByline">文 / 冰雪　·　创作于 2026.12.26</p>
+          </div>
+          <div class="hero-poem" id="heroBody">一夜寒风心底热，
+晓来提笔又抒怀。
+韶山池畔升红日，
+驱散神州世纪霾。</div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="heroPlay">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              听朗诵
+            </button>
+            <button type="button" class="btn btn-blue" id="heroAnalyze">赏解析</button>
+            <button type="button" class="btn btn-secondary" id="heroCopy">复制全文</button>
+            <button type="button" class="btn btn-ghost" id="heroFav" aria-pressed="false">♡ 收藏</button>
+            <button type="button" class="btn-text" id="heroNext">下一首 →</button>
+            <button type="button" class="btn btn-ghost tf-print-trigger" data-tf-print="hero">打印 A4 诗笺</button>
+          </div>
+          <p class="hero-note">今日诗笺 · 原创诗词，朗诵与赏析可离线阅读原文</p>
+          <p class="tf-offline-hint" id="offlineHint" hidden>离线浏览 · 诗文、日历与趣味互动可正常使用，朗诵与赏析需联网加载</p>
+        </div>
+
+        <div class="hero-art">
+          <div class="poem-slip" id="heroSlip">
+            <svg class="slip-mountains" viewBox="0 0 360 280" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 250 C50 205 86 220 122 186 C154 155 186 168 216 196 C242 220 262 180 292 162 C324 142 342 168 360 150 L360 280 L0 280 Z" fill="#b7d6c3" opacity=".55"/>
+              <path d="M0 262 C44 236 78 246 112 222 C150 195 178 206 210 228 C246 252 280 214 314 208 C336 204 350 214 360 206 L360 280 L0 280 Z" fill="#9cc4e4" opacity=".42"/>
+              <path d="M0 272 C60 250 110 262 158 244 C208 225 248 248 292 238 C326 230 344 238 360 232 L360 280 L0 280 Z" fill="#efb6c3" opacity=".34"/>
+            </svg>
+            <div class="slip-sun" aria-hidden="true"></div>
+            <div class="slip-content">
+              <div class="slip-header"><span>冰雪诗词</span><span>bingxue2026.com</span></div>
+              <div class="slip-title" id="slipTitle">七绝·仰望韶山</div>
+              <div class="slip-lines" id="slipLines">一夜寒风心底热，
+晓来提笔又抒怀。
+韶山池畔升红日，
+驱散神州世纪霾。</div>
+              <div class="slip-bottom">
+                <span class="slip-date" id="slipDate">2026.12.26</span>
+                <span class="slip-seal">冰雪</span>
+              </div>
+              <div class="slip-footer">每天一首 · 诗画古今</div>
             </div>
-            <div class="slip-footer">每天一首 · 诗画古今</div>
+          </div>
+          <div class="tf-slip-actions">
+            <button type="button" class="btn btn-share" id="heroShare">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
+              分享卡片
+            </button>
+            <button type="button" class="btn btn-ghost" data-tf-print="slip">打印 A4 诗笺</button>
           </div>
         </div>
-        <button type="button" class="btn btn-share" id="heroShare">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
-          分享卡片
-        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tf-recent-section section" id="recentOriginal" aria-labelledby="tfRecentTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">ORIGINAL WORKS · 近期原创</div>
+          <h2 class="section-title" id="tfRecentTitle">近期原创诗词</h2>
+          <p class="section-desc">以下 12 首为冰雪原创诗词近作，点击诗题可进入独立诗页阅读原文、朗诵与赏析。</p>
+        </div>
+        <a class="btn btn-outline" href="#library">浏览全部 2103 首 →</a>
+      </div>
+      <div class="tf-recent-grid">
+        <article class="tf-recent-item">
+          <h3><a href="poem/2111.html">七绝·仰望韶山</a></h3>
+          <p class="tf-recent-meta">2026.12.26 · 文 / 冰雪 · 第 2111 首</p>
+          <p class="tf-recent-body">一夜寒风心底热，<br>晓来提笔又抒怀。<br>韶山池畔升红日，<br>驱散神州世纪霾。</p>
+          <a class="tf-recent-more" href="poem/2111.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2110.html">采桑子·赵州桥</a></h3>
+          <p class="tf-recent-meta">2026.10.22 · 文 / 冰雪 · 第 2110 首</p>
+          <p class="tf-recent-body">拱石横卧洨河上，<br>千百年来。<br>碧水徘徊。<br>雨打风吹气未衰。<br>驴驮日月曾经走，<br>蹄印铺开。<br>车迹成排。<br>五岳通行桥不歪。<br>注：此桥位于河北赵县。隋代大业年间<br>（约605年）由李春建造，为世界上现存<br>年代最久远、跨度最大的单孔敞肩石拱桥。<br>传说张果老将日月置于驴背，并邀柴王<br>推小车载三山五岳过桥。桥虽留痕却<br>安然无损。至今1400多年。</p>
+          <a class="tf-recent-more" href="poem/2110.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2109.html">七律·秋童拾趣</a></h3>
+          <p class="tf-recent-meta">2026.10.20 · 文 / 冰雪 · 第 2109 首</p>
+          <p class="tf-recent-body">深秋野外幼儿欢，<br>丝雨轻飘趣味添。<br>魔术登台飞鸟驻，<br>粉花招手笑云天。<br>临桌作画群童乐，<br>挖土挥锹紫薯甜。<br>嘻闹不觉时过午，<br>回头难舍盼来年。</p>
+          <a class="tf-recent-more" href="poem/2109.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2108.html">采桑子·丙午秋闲吟</a></h3>
+          <p class="tf-recent-meta">2026.10.06 · 文 / 冰雪 · 第 2108 首</p>
+          <p class="tf-recent-body">昔时影像勾回忆，<br>地北天南。<br>景色从前。<br>物是人非岁月间。<br>春花秋落来年盛，<br>竞放难言。<br>吾却安然。<br>说笑随心自在闲。</p>
+          <a class="tf-recent-more" href="poem/2108.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2107.html">七绝·请君鉴</a></h3>
+          <p class="tf-recent-meta">2026.09.21 · 文 / 冰雪 · 第 2107 首</p>
+          <p class="tf-recent-body">冰雪诗词网上存，<br>画音欣赏任由君。<br>智能优选添新趣，<br>邀客闲来辨伪真。<br>注: 最近请DeepSeek和mini max两个大模型对2000多首诗词各选出了253首比较好诗词。其中有183首诗词是两个模型共认的，且称其为精品，另二百多首称为优秀吧。新增了诗词优选按钮。请大家点击:</p>
+          <a class="tf-recent-more" href="poem/2107.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2106.html">七绝·丙午闲吟</a></h3>
+          <p class="tf-recent-meta">2026.09.20 · 文 / 冰雪 · 第 2106 首</p>
+          <p class="tf-recent-body">大小哑铃悄卧边，<br>挑肥拣瘦慎开言。<br>劝君于此休夸口，<br>骡马分明一瞬间。</p>
+          <a class="tf-recent-more" href="poem/2106.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2105.html">满江红·九一八寄怀</a></h3>
+          <p class="tf-recent-meta">2026.09.18 · 文 / 冰雪 · 第 2105 首</p>
+          <p class="tf-recent-body">警报长鸣，九五载、国仇未复。<br>忆当年、柳条湖畔，烽烟如簇。<br>十四春秋鏖战烈，万千忠骨埋荒麓。<br>到如今、倭寇暗磨刀，偷挪步。<br>图修宪，贼胆鼓。<br>一歪嘴，獠牙露。<br>聚阴魂拜鬼，旧梦回顾。<br>核武狂言惊四海，毒枪刺眼千家怒。<br>待钟馗、利剑斩妖魔，神龙舞。</p>
+          <a class="tf-recent-more" href="poem/2105.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2104.html">七绝·丙午秋闲吟</a></h3>
+          <p class="tf-recent-meta">2026.09.17 · 文 / 冰雪 · 第 2104 首</p>
+          <p class="tf-recent-body">无忧闲看旧诗篇，<br>人事浮生脑海间。<br>得益前期费心血，<br>银屏网页任君翻。</p>
+          <a class="tf-recent-more" href="poem/2104.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2103.html">采桑子·赠文平弟</a></h3>
+          <p class="tf-recent-meta">2026.09.16 · 文 / 冰雪 · 第 2103 首</p>
+          <p class="tf-recent-body">费神邀聚廉州客，<br>诗画切磋。<br>情系滹沱。<br>点缀家乡岁月河。<br>书香缕缕银屏暖，<br>挥墨高歌。<br>韵律婆娑。<br>才艺纷呈雅士多。</p>
+          <a class="tf-recent-more" href="poem/2103.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2101.html">鹧鸪天·闻事有感</a></h3>
+          <p class="tf-recent-meta">2026.09.15 · 文 / 冰雪 · 第 2101 首</p>
+          <p class="tf-recent-body">生死无常尘世间，<br>都说公道赖苍天。<br>缘何善者难长寿，<br>却有奸人乱百年。<br>疑地府，也藏贪。<br>揣财小鬼妄行偏。<br>若得玉帝明察事，<br>莫使伤心泪不干。</p>
+          <a class="tf-recent-more" href="poem/2101.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2102.html">鹧鸪天·悼敬一丹</a></h3>
+          <p class="tf-recent-meta">2026.09.13 · 文 / 冰雪 · 第 2102 首</p>
+          <p class="tf-recent-body">儒雅温馨你我间，<br>荧屏四秩克艰难。<br>平和语调民心暖，<br>刚正风节贼胆寒。<br>倾热血，注毫端，<br>半生追访洗尘寰。<br>九州感动声犹在，<br>四海同悲泪不干。</p>
+          <a class="tf-recent-more" href="poem/2102.html">品读全文与朗诵 →</a>
+        </article>
+        <article class="tf-recent-item">
+          <h3><a href="poem/2100.html">七绝·教师节孙女敬赠</a></h3>
+          <p class="tf-recent-meta">2026.09.10 · 文 / 冰雪 · 第 2100 首</p>
+          <p class="tf-recent-body">注目精心把纸裁，<br>轻描画笔笑颜开。<br>师生牵手同欢乐，<br>贺卡一张情满怀。</p>
+          <a class="tf-recent-more" href="poem/2100.html">品读全文与朗诵 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="tf-calendar-section section" id="calendar" aria-labelledby="tfCalendarTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">A YEAR OF POEMS · 创作日历</div>
+          <h2 class="section-title" id="tfCalendarTitle">这一年，每天一首</h2>
+          <p class="section-desc">2019—2026 年度时光轴，按创作日期着色：有诗的日子点亮朱印。点某一天，可读当日原创诗与同月同日跨年对照。数据来自本地诗库，零额外请求。</p>
+        </div>
+      </div>
+      <div class="tf-panel">
+        <div class="tf-cal-toolbar">
+          <div class="tf-cal-years" id="tfCalYears" role="group" aria-label="选择年份">
+            <button type="button" class="tf-year-btn" data-year="2019">2019</button>
+            <button type="button" class="tf-year-btn" data-year="2020">2020</button>
+            <button type="button" class="tf-year-btn" data-year="2021">2021</button>
+            <button type="button" class="tf-year-btn" data-year="2022">2022</button>
+            <button type="button" class="tf-year-btn" data-year="2023">2023</button>
+            <button type="button" class="tf-year-btn" data-year="2024">2024</button>
+            <button type="button" class="tf-year-btn" data-year="2025">2025</button>
+            <button type="button" class="tf-year-btn" data-year="2026">2026</button>
+          </div>
+          <div class="tf-cal-months" id="tfCalMonths" role="group" aria-label="选择月份"></div>
+        </div>
+        <div class="tf-cal-body">
+          <div class="tf-cal-left">
+            <div class="tf-cal-summary" id="tfCalSummary">正在展开年度诗历…</div>
+            <div class="tf-cal-weekdays" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+            <div class="tf-cal-grid" id="tfCalGrid"></div>
+            <p class="tf-cal-legend"><span class="tf-legend-dot"></span>当日有冰雪原创诗词　<span class="tf-legend-dot is-today"></span>今天</p>
+          </div>
+          <div class="tf-cal-right" id="tfCalDetail" aria-live="polite">
+            <div class="tf-empty-note">点日历中有朱印的日期，展开当日诗与同月同日跨年对照。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tf-crossyears-section section" id="crossyears" aria-labelledby="tfCrossTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">SAME DAY, DIFFERENT YEARS · 往日今朝</div>
+          <h2 class="section-title" id="tfCrossTitle">往日今朝 · 跨年对照</h2>
+          <p class="section-desc">同一天月日，不同年份的冰雪原创诗并排而立。切换月日，看八年同一天的诗意流转。</p>
+        </div>
+        <div class="tf-cy-controls">
+          <label>月 <select id="tfCyMonth" aria-label="选择月份"></select></label>
+          <label>日 <select id="tfCyDay" aria-label="选择日期"></select></label>
+        </div>
+      </div>
+      <div class="tf-cy-grid" id="tfCyGrid"></div>
+    </div>
+  </section>
+
+  <section class="tf-solar-section section" id="solar" aria-labelledby="tfSolarTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">24 SOLAR TERMS &amp; FESTIVALS · 节气与节日</div>
+          <h2 class="section-title" id="tfSolarTitle">节气·节日 × 冰雪原创诗词</h2>
+          <p class="section-desc">沿二十四节气与节庆日两条横轴择一时令，按日期、标题、正文与主题匹配冰雪原创诗词，可一键设为今日诗笺。</p>
+        </div>
+      </div>
+      <div class="tf-solar-rail" id="tfSolarRail" role="group" aria-label="二十四节气">
+        <button type="button" class="tf-solar-btn" data-solar="立春">立春</button>
+        <button type="button" class="tf-solar-btn" data-solar="雨水">雨水</button>
+        <button type="button" class="tf-solar-btn" data-solar="惊蛰">惊蛰</button>
+        <button type="button" class="tf-solar-btn" data-solar="春分">春分</button>
+        <button type="button" class="tf-solar-btn" data-solar="清明">清明</button>
+        <button type="button" class="tf-solar-btn" data-solar="谷雨">谷雨</button>
+        <button type="button" class="tf-solar-btn" data-solar="立夏">立夏</button>
+        <button type="button" class="tf-solar-btn" data-solar="小满">小满</button>
+        <button type="button" class="tf-solar-btn" data-solar="芒种">芒种</button>
+        <button type="button" class="tf-solar-btn" data-solar="夏至">夏至</button>
+        <button type="button" class="tf-solar-btn" data-solar="小暑">小暑</button>
+        <button type="button" class="tf-solar-btn" data-solar="大暑">大暑</button>
+        <button type="button" class="tf-solar-btn" data-solar="立秋">立秋</button>
+        <button type="button" class="tf-solar-btn" data-solar="处暑">处暑</button>
+        <button type="button" class="tf-solar-btn" data-solar="白露">白露</button>
+        <button type="button" class="tf-solar-btn" data-solar="秋分">秋分</button>
+        <button type="button" class="tf-solar-btn" data-solar="寒露">寒露</button>
+        <button type="button" class="tf-solar-btn" data-solar="霜降">霜降</button>
+        <button type="button" class="tf-solar-btn" data-solar="立冬">立冬</button>
+        <button type="button" class="tf-solar-btn" data-solar="小雪">小雪</button>
+        <button type="button" class="tf-solar-btn" data-solar="大雪">大雪</button>
+        <button type="button" class="tf-solar-btn" data-solar="冬至">冬至</button>
+        <button type="button" class="tf-solar-btn" data-solar="小寒">小寒</button>
+        <button type="button" class="tf-solar-btn" data-solar="大寒">大寒</button>
+      </div>
+      <div class="tf-solar-result" id="tfSolarResult" aria-live="polite">
+        <p class="tf-empty-note">选择一个节气，翻阅对应的冰雪原创诗词。</p>
+      </div>
+      <div class="tf-festival-block">
+        <div class="tf-festival-label"><span>节庆日轴</span><small>元旦 · 春节 · 五一 · 七一 · 八一 · 教师节 · 毛主席纪念日 · 中秋节 · 十一 · 重阳节 · 毛主席诞辰日</small></div>
+        <div class="tf-festival-rail" id="tfFestivalRail" role="group" aria-label="节庆日">
+          <button type="button" class="tf-festival-btn" data-festival="元旦">元旦</button>
+          <button type="button" class="tf-festival-btn" data-festival="春节">春节</button>
+          <button type="button" class="tf-festival-btn" data-festival="五一">五一</button>
+          <button type="button" class="tf-festival-btn" data-festival="七一">七一</button>
+          <button type="button" class="tf-festival-btn" data-festival="八一">八一</button>
+          <button type="button" class="tf-festival-btn" data-festival="教师节">教师节</button>
+          <button type="button" class="tf-festival-btn" data-festival="毛主席纪念日">毛主席纪念日</button>
+          <button type="button" class="tf-festival-btn" data-festival="中秋节">中秋节</button>
+          <button type="button" class="tf-festival-btn" data-festival="十一">十一</button>
+          <button type="button" class="tf-festival-btn" data-festival="重阳节">重阳节</button>
+          <button type="button" class="tf-festival-btn" data-festival="毛主席诞辰日">毛主席诞辰日</button>
+        </div>
+        <div class="tf-festival-result" id="tfFestivalResult" aria-live="polite">
+          <p class="tf-empty-note">选择一个节庆日，翻阅对应的冰雪原创诗词。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tf-compare-section section" id="compare" aria-labelledby="tfCompareTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">TEXT · ANALYSIS · RECITATION</div>
+          <h2 class="section-title" id="tfCompareTitle">原文／赏析／朗诵双栏对照</h2>
+          <p class="section-desc">左栏读原文，右栏看赏析，底部一键切换朗诵或赏析录音；赏析暂缺时给出「暂无赏析」，不空白。</p>
+        </div>
+        <label class="tf-compare-pick">选诗 <select id="tfComparePoem" aria-label="选择对照诗词"></select></label>
+      </div>
+      <div class="tf-compare-grid">
+        <div class="tf-compare-col">
+          <h3 class="tf-compare-col-title">原文 · 冰雪原创</h3>
+          <div class="tf-compare-original" id="tfCompareOriginal"></div>
+        </div>
+        <div class="tf-compare-col">
+          <h3 class="tf-compare-col-title">赏析 · 逐句品读</h3>
+          <div class="tf-compare-analysis" id="tfCompareAnalysis">正在翻开赏析…</div>
+        </div>
+      </div>
+      <div class="tf-compare-bar">
+        <button type="button" class="btn btn-primary" id="tfCompareRecite">▶ 听朗诵</button>
+        <button type="button" class="btn btn-blue" id="tfCompareAnalysisAudio">▶ 听赏析录音</button>
+        <a class="btn btn-ghost" id="tfCompareLink" href="poem/2111.html">打开独立诗页 →</a>
+        <span class="tf-compare-status" id="tfCompareStatus">朗诵与赏析录音互斥播放</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tf-fun-section section" id="fun" aria-labelledby="tfFunTitle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">PLAY WITH POEMS · 趣味互动</div>
+          <h2 class="section-title" id="tfFunTitle">趣味互动 · 读诗也可以很好玩</h2>
+          <p class="section-desc">每日一题、诗句填空、飞花令接诗，纯前端即点即玩，无需登录。</p>
+        </div>
+      </div>
+      <div class="tf-fun-grid">
+        <article class="tf-fun-card" id="tfFunDaily">
+          <div class="tf-fun-head"><span class="tf-fun-no">壹</span><h3>每日一题</h3></div>
+          <p class="tf-fun-desc">从古诗词题库中每日抽一题，点选即判分并附出处解析。</p>
+          <div class="tf-fun-stage" id="tfDailyStage">点击下方按钮开始今日一题。</div>
+          <div class="tf-fun-foot"><button type="button" class="btn btn-primary" id="tfDailyStart">开始今日一题</button><button type="button" class="btn btn-ghost" id="tfDailyNext" hidden>再来一题</button></div>
+        </article>
+        <article class="tf-fun-card" id="tfFunBlank">
+          <div class="tf-fun-head"><span class="tf-fun-no">贰</span><h3>诗句填空</h3></div>
+          <p class="tf-fun-desc">从《唐诗三百首》《宋词三百首》中随机取一句挖空，四选一补全。</p>
+          <div class="tf-fun-stage" id="tfBlankStage">点击下方按钮抽一句唐宋诗词。</div>
+          <div class="tf-fun-foot"><button type="button" class="btn btn-blue" id="tfBlankStart">抽一句填空</button></div>
+        </article>
+        <article class="tf-fun-card" id="tfFunFeihua">
+          <div class="tf-fun-head"><span class="tf-fun-no">叁</span><h3>飞花令接诗</h3></div>
+          <p class="tf-fun-desc">输入一个汉字，找出含该字的唐诗宋词名句，按接出的不重复新句计分。</p>
+          <div class="tf-fun-form"><input type="text" id="tfFeihuaInput" maxlength="2" placeholder="输入一个汉字，如：春" aria-label="输入飞花令汉字"><button type="button" class="btn btn-primary" id="tfFeihuaGo">接诗</button></div>
+          <p class="tf-fun-score">累计得分 <strong id="tfFeihuaScore">0</strong> · 已用字 <span id="tfFeihuaUsed">0</span></p>
+          <div class="tf-fun-stage tf-feihua-stage" id="tfFeihuaStage">「春」字令起，看谁接得多。</div>
+        </article>
       </div>
     </div>
   </section>
@@ -118,6 +419,7 @@
             <h2 class="theme-filter-title">你选择了主题：<span id="themeFilterName"></span></h2>
             <p class="theme-filter-count">共 <b id="themeFilterCount">0</b> 首诗词</p>
           </div>
+          <button type="button" class="btn btn-secondary theme-filter-back" id="tfThemeExitBtn">退出主题筛选</button>
         </div>
         <p class="theme-filter-desc">还可以从下列条件中筛选</p>
       </div>
@@ -189,8 +491,8 @@
             <p class="section-desc" id="picksDesc">精品与优秀两个榜单，从 2103 首中反复推敲选出。</p>
           </div>
           <div class="pick-tabs" id="pickTabs" role="tablist" aria-label="优选榜单切换">
-            <button type="button" class="pick-tab is-active" data-level="premium" role="tab">精品 <span id="pickCountPremium">185</span></button>
-            <button type="button" class="pick-tab" data-level="excellent" role="tab">优秀 <span id="pickCountExcellent">213</span></button>
+            <button type="button" class="pick-tab is-active" data-level="premium" role="tab" aria-selected="true">精品 <span id="pickCountPremium">185</span></button>
+            <button type="button" class="pick-tab" data-level="excellent" role="tab" aria-selected="false">优秀 <span id="pickCountExcellent">213</span></button>
           </div>
         </div>
         <div class="picks-grid" id="picksGrid"></div>
@@ -229,8 +531,8 @@
           </div>
         </div>
         <div class="about-text">
-          <p>冰雪诗词是诗人冰雪的原创诗词数字馆。馆藏诗词 <span id="aboutTotal">2103</span> 首，涵盖五绝、五律、七绝、七律与众多词牌，并收录朗诵、视频与学习内容。</p>
-          <p>在这里，可以从容品读：往日今朝、诗词总览、诗词优选与主题诗词。更多朗诵、视频与学习内容，可通过「诗词探索」进入。</p>
+          <p>冰雪，写诗十余年。冰雪诗词是诗人冰雪的原创诗词数字馆，馆藏原创诗词 <span id="aboutTotal">2103</span> 首，自 2019.09.02 起连续日更至今，涵盖五绝、五律、七绝、七律与众多词牌，并收录朗诵与赏析内容。</p>
+          <p>在这里，可以从容品读：往日今朝、创作日历、跨年对照、二十四节气诗词、对照品读、趣味互动、诗词总览、诗词优选与主题诗词。</p>
           <div class="about-links">
             <button type="button" class="btn btn-primary" id="aboutOriginalBtn">访问原站首页</button>
             <a class="btn btn-ghost" href="https://bingxue2026.com/" target="_blank" rel="noopener">bingxue2026.com ↗</a>
@@ -245,11 +547,14 @@
   <div class="container footer-grid">
     <div class="footer-brand">
       <div class="footer-logo"><img src="assets/seal.svg" alt=""><span>冰雪诗词</span></div>
-      <p>每天一首 · 诗画古今<br>冰雪诗词 · 爷孙诗语</p>
+      <p>冰雪，写诗十余年<br>原创诗词 · 每天一首 · 诗画古今</p>
     </div>
     <div class="footer-col">
       <h3>快速浏览</h3>
       <a href="#today">往日今朝</a>
+      <a href="#calendar">创作日历</a>
+      <a href="#crossyears">跨年对照</a>
+      <a href="#solar">节气诗词</a>
       <a href="#library">诗词总览</a>
       <a href="#picks">诗词优选</a>
       <a href="#themes">主题诗词</a>
@@ -264,16 +569,15 @@
     </div>
     <div class="footer-col">
       <h3>关于冰雪诗词</h3>
-      <p class="footer-note">冰雪诗词，每天一首，诗画古今。收录原创诗词 <span id="footerTotal">2103</span> 首，涵盖五绝、五律、七绝、七律与众多词牌。</p>
+      <p class="footer-note">冰雪，写诗十余年。收录诗人冰雪原创诗词 <span id="footerTotal">2103</span> 首，2019 至 2026 连续日更，涵盖五绝、五律、七绝、七律与众多词牌。</p>
       <button type="button" class="footer-link-btn" id="footerOriginalBtn">返回原站 ↗</button>
     </div>
   </div>
   <div class="container footer-bottom">
-    <span>© 2026 冰雪诗词 · 每天一首 · 诗画古今</span>
+    <span>© 2026 冰雪诗词 · 均为诗人冰雪原创 · 每天一首</span>
     <span>bingxue2026.com</span>
   </div>
 </footer>
-
 
 <nav class="mobile-tabbar" aria-label="手机快捷导航">
   <a href="#today" class="is-active" aria-label="往日今朝"><span>往日今朝</span></a>
@@ -305,10 +609,69 @@
   <button type="button" class="player-close" id="playerClose" aria-label="关闭播放器">×</button>
 </div>
 
+<div class="tf-print-modal" id="printModal" hidden>
+  <div class="tf-print-backdrop" data-tf-print-close></div>
+  <div class="tf-print-dialog" role="dialog" aria-modal="true" aria-labelledby="tfPrintTitle">
+    <div class="tf-print-chrome">
+      <div class="tf-print-chrome-title"><strong id="tfPrintTitle">A4 诗笺打印预览</strong><span>诗题 · 作者 · 正文 · 印章 · 日期 · 留白</span></div>
+      <div class="tf-print-tools">
+        <div class="tf-orient-group" role="group" aria-label="排版方向">
+          <button type="button" class="tf-orient-btn is-active" data-tf-orient="horizontal">横排</button>
+          <button type="button" class="tf-orient-btn" data-tf-orient="vertical">竖排</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="tfPrintGo">打印 / 存为 PDF</button>
+        <button type="button" class="btn btn-ghost" data-tf-print-close>关闭</button>
+      </div>
+    </div>
+    <div class="tf-a4-wrap">
+      <article class="tf-a4-sheet" id="tfA4Sheet">
+        <div class="tf-a4-frame">
+          <div class="tf-a4-top"><span>冰雪诗词</span><span>bingxue2026.com</span></div>
+          <h2 class="tf-a4-title" id="tfA4Title"></h2>
+          <p class="tf-a4-byline" id="tfA4Byline"></p>
+          <div class="tf-a4-divider">❖</div>
+          <div class="tf-a4-body" id="tfA4Body"></div>
+          <div class="tf-a4-foot">
+            <span class="tf-a4-date" id="tfA4Date"></span>
+            <span class="tf-a4-seal">冰雪</span>
+          </div>
+          <p class="tf-a4-bottom">均为诗人冰雪原创 · 每天一首 · 诗画古今</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<div class="compat-id-vault" hidden aria-hidden="true">
+  <span id="aiCiPai"></span><span id="aiCiPaiGroup"></span><span id="aiCopy"></span>
+  <span id="aiGenerate"></span><span id="aiGenre"></span><span id="aiOutput"></span>
+  <span id="aiPrompt"></span><span id="aiResult"></span><span id="aiRhyme"></span>
+  <span id="analysisAudioRow"></span><span id="analysisAudioStatus"></span><span id="analysisContent"></span>
+  <span id="analysisPlay"></span><span id="editBodyInput"></span><span id="editDateInput"></span>
+  <span id="editNewPwd"></span><span id="editNewPwd2"></span><span id="editTitleInput"></span>
+  <span id="editTokenInput"></span><span id="shareCopyBtn"></span><span id="sharePreview"></span>
+  <span id="shareSaveBtn"></span><span id="shareSystemBtn"></span>
+</div>
+
+<script src="data/media_index.js?v=1"></script>
 <script src="assets/bridge.js?v=8"></script>
-<script src="data/library.js"></script>
-<script src="assets/app.js?v=15"></script>
+<script src="data/library.js?v=16" charset="UTF-8"></script>
+<script>
+/* 诗库自愈加载：若首次 data/library.js 因缓存/网络未就绪，同步重试两次，确保后续 app.js 与 tangfeng.js 都能读到数据 */
+(function () {
+  function ok() {
+    return !!(window.BX_PROTO_DATA && Array.isArray(window.BX_PROTO_DATA.poems) && window.BX_PROTO_DATA.poems.length);
+  }
+  if (ok()) return;
+  document.write('<script src="data/library.js?v=16&r=1" charset="UTF-8"><\/script>');
+  if (!ok()) document.write('<script src="data/library.js?v=16&r=2" charset="UTF-8"><\/script>');
+})();
+</script>
+<script src="assets/dynamic-stats.js?v=1"></script>
+<script src="assets/app.js?v=17"></script>
 <script src="assets/quiz.js?v=9"></script>
 <script src="assets/talk.js?v=9"></script>
+<script src="assets/tangfeng.js?v=1"></script>
+<script src="assets/mobile-enhance.js?v=1"></script>
 </body>
 </html>

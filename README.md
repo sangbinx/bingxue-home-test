@@ -576,3 +576,32 @@
 - 已提交 commit 1ffdc83 并 push origin main；Cloudflare 自动部署，轮询至第 5 次后线上生效：https://test.bingxue2026.com/yuanmingqing 返回 200，首页引用 app.js?v=15。
 - 线上测试：`BASE=https://test.bingxue2026.com/ node 视频制作/_cache/_test_home_round18.mjs` → exit 0、ok:true、errors []，全部断言通过（数据 23666/164/3、元 8289·62、明 10084·55、清 5293·47、诗 19808/词 3858；作者/搜索/两句一行/复制/收藏/收藏筛/深链/旧页跳转/手机与详情溢出 0，唐前关雎 10 行）。
 - 资源一致性（Node fetch + sha256，本地=线上）：data/yuandai.js 3,210,887 B、data/mingdai.js 3,933,524 B、data/qingdai.js 2,366,448 B、assets/yuanmingqing.js 22,658 B、assets/yuanmingqing.css 17,558 B。yuanmingqing.html 线上比本地多 1,419 B，经核对仅为 Cloudflare 注入的 cdn-cgi 隐藏链接与 challenge-platform 脚本，页面源码无其他差异。
+
+## 第十九轮（2026-12-30）：吸收唐风宋雨改版进首页测试版
+
+### 用户要求与边界
+- 用户 m22471 批准推荐方案：在 首页改造测试版 内实施，以不影响原有主站为标准；唐风宋雨只读不改；测试站继续保持 noindex；首页编辑入口保留；诗词填空/飞花令只用唐诗宋词，不用冰雪原创；安全 P0/P1 另立一轮。
+- 备份：视频制作/_cache/首页改造测试版_备份_第十九轮_20261230/（改前全目录，不含 .git）。
+
+### 新增与吸收的功能
+- **首页新版区块**：近期原创、创作日历、跨年同月同日、二十四节气、节庆日、原文／赏析／朗诵双栏对照、A4 诗笺打印、趣味互动（每日一题/诗句填空/飞花令）、主题退出、手机增强（返回顶部/快捷胶囊/日历抽屉/移动适配）、品牌介绍与页脚文案。
+- **节气**：24 节气用常用近似公式推算日期并标「约」；按标题、正文与主题关键词匹配原创诗，显示「共 N 首，展示前 12 首」，不再把 12 当成总数。
+- **节庆**：春节/中秋节/重阳节使用 2019–2026 真实农历对照表 + 关键词匹配；固定公历节日按创作日期与关键词；显示共 N 首展示前 12 首，并注明口径。
+- **趣味互动**：每日一题沿用古诗词题库（data/poemQuiz.js，1885 题，懒加载）；诗句填空与飞花令改为只用《唐诗三百首》（320 首）《宋词三百首》（280 首）共 600 首经典诗词（懒加载 data/tangshi.js / data/songci.js），题目/反馈/飞花令均标注出处并链接 tangshi.html#编号 / songci.html#编号；飞花令同字重复不计分、句子去重。
+- **双栏对照**：原文/赏析/朗诵跟随今日诗笺（首页 setHero 后同步）；与首页朗诵、赏析、对照三套音频互斥暂停；赏析缺失诗号（由 data/media_index.js 提供）不发起请求，直接显示整理中。
+- **首页编辑**：删除唐风宋雨对编辑按钮的拦截，保留 ✏️ 编辑诗词入口与云端修订（测试版既有安全改造沿用）。
+- **static 诗页**：新增 _audit/gen_seo_pages.py（测试版专用，_audit/ 已加入 .assetsignore 不部署），生成 poem/2103 页（noindex,nofollow；无 canonical/og/JSON-LD/sitemap；不加载全库 library 与 poem-dynamic.js；上下篇/同月同日预计算；排除诗 19；媒体索引缺失 2111 等隐藏并禁用赏析按钮；音频双域）。已运行生成 2103 页（日期 2019-09-02—2026-12-26，单页 5184–7596 B）。
+- **子页**：tangshi/songci/mao/nalan/hongloumeng/tangqian/yuanmingqing 7 页补 mobile-enhance.css/js 与 data/media_index.js、修正 icon 类型 image/svg+xml；qingdai.html 保留跳转页。
+- **动态统计与资源**：assets/dynamic-stats.js 去掉测试站覆盖 hero 与 .tf-fun-desc 数字、SITE 随 location；测试站无 production canonical/og/JSON-LD；新增资源均带 ?v=1，app.js?v=17。
+
+### 本轮修复（实施中发现的真实问题）
+- tangfeng.js 修复 blankState 未声明导致严格模式下空题库加载失败（ReferenceError），在 newBlank 前增加 var blankState = null。
+- 双栏对照在 2111（无赏析）时不再请求 recite/2111_analysis.txt（之前双域 404）。
+- app.js 新增 window.BXApp={setHero,getHero,getPoem,getSharePoem,stopAllAudio,resetFilters} 并派发 bx:hero / bx:audio:play|pause 事件，解决唐风宋雨只改 DOM、状态不同步、重名按标题查错和音频不互斥问题。
+
+### 本地测试
+- 脚本：视频制作/_cache/_test_home_round19.mjs（本地 Node 8777 + 无头 Edge 9227）。
+- 结果：exit 0、ok:true、errors []。验证项：首页 head 测试版标题 + noindex,nofollow + 无 canonical/JSON-LD/og；BXApp/BXTangFeng 存在；heroId≠19；setHero(19) 被 guard 替换为 116；setHero(110) 双栏 select/orig/link 同步；节气/节庆显示「共 N 首，展示前 12 首」；填空选项来自唐诗三百首/宋词三百首且反馈带出处；飞花令显示「字令」、含经典链接、无「原创」字样、同字重复分数不变（270）；弹窗编辑按钮可打开 #editModal 无阻挡；静态页 poem/110 无 canonical/JSON-LD/poem-dynamic、有上下篇、有 BX_MEDIA_INDEX；poem/2111 赏析按钮「暂无赏析」且 disabled；手机 390 无横向溢出。
+- 截图：视频制作/_cache/home_r19_mobile.png。
+- 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件。
+
