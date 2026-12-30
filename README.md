@@ -627,3 +627,30 @@
 - 提交 `df798ec` 已 push `origin main`；Cloudflare 测试站已自动部署并生效。
 - 未改主站 bingxue2026.com、诗词馆、唐风宋雨、规范格式库、宋词三百首.txt 及赏析源文件。
 
+
+## 第二十一轮（2026-12-30）：手机顶部精简与滑动按钮、首屏两排、卡片三行、静态诗页编辑与配图、日历横滑
+
+### 用户要求
+- 手机版首页顶部绿底区不再显示固定导航/按钮，只保留居中的印章与「冰雪诗词 / 原创诗词 · 每天一首」品牌；下方横向滑动按钮条补「主题诗词」「诗词探索」「诗词交流」「原站入口」，并加深按钮底色。
+- 首屏往日今朝诗文下方按钮由三排改两排：第一排「听朗诵 / 赏解析 / 复制全文」，第二排「收藏 / 下一首 / 打印 A4 诗笺」，缩小听朗诵/赏解析宽度。
+- 所有诗词卡片只显示前 2~3 句，点击「品读全文与朗诵」进入；详情恢复「✏️ 编辑诗词」与有图才显示的「查看图片(N)」，去掉详情里的主题标签。
+- 「那年那天那首诗」年份 2019-2026、月份改为两条左右滑动按钮条；「往日今朝 · 跨年对照」保持原卡片形式不变。
+
+### 改动文件
+- index.html：style.css?v=10、tangfeng.css?v=3、mobile-enhance.css?v=2、dynamic-stats.js?v=3、app.js?v=18、mobile-enhance.js?v=2；引入 data/images_index.js?v=1；新增 #imageModal；近期原创 12 张卡片静态截为前 3 行。
+- assets/mobile-enhance.js：quickbar 补 #themes/#services，新增「诗词交流」「原站入口」按钮（点击触发 #headerTalkBtn/#headerOriginalBtn）。
+- assets/mobile-enhance.css：≤720px 隐藏 .main-nav/.header-actions、品牌居中；quickbar 背景 #edf2ec、按钮背景 #cfe2d3 / 边框 #9dbca5 / 文字 #174d1c；hero-actions 3 列 2 排；年份/月份 nowrap 横向滚动 + scroll-snap。
+- assets/app.js：picks/诗词卡片底栏改「品读全文与朗诵」；新增 poemImages/openImageModal/closeImageModal（audio.bingxue2026.com 优先、r2.dev 回退），详情按有图条件插入「查看图片(N)」，Esc/遮罩关闭；无图诗词不显示该按钮；详情无主题标签。
+- assets/dynamic-stats.js：applyRecentGrid 节选由 8 行/200 字改为 3 行/90 字；不再覆盖用户文案（沿用第二十轮）。
+- assets/style.css：新增 .img-grid/.img-cell 图片弹窗样式（手机 1 列、max-height 60vh）。
+- assets/tangfeng.css：.tf-recent-body 行数 clamp 3 + min-height。
+- data/images_index.js（新建）：由只读 诗词馆/index.html 的 const POEMS 提取，仅存非空 pid→image_files，2103 首中 1775 首有图共 2972 张；测试版源数据未改。
+- _audit/gen_seo_pages.py：静态诗页去掉 .themes 主题标签；tools 增加有图才显示的「查看图片(N)」与「✏️ 编辑诗词」；新增 #imgBox 与编辑弹窗 #editOverlay（口令 → 标题/日期/正文表单）；底部引用 ../assets/poem-page.js?v=1（data-pid/data-images）+ ../assets/bridge.js?v=8 + ../data/media_index.js?v=1；重新生成 2103 页（6965–9169 字节，保持 noindex,nofollow、无 canonical/og/JSON-LD/sitemap）。
+- assets/poem-page.js（新建）：静态诗页共享脚本：赏析双域 fetch（缺失赏析直接禁用/暂无赏析）、配图双域回退、编辑口令与保存（BXBridge.editAuth/saveCloudEdit，sessionStorage bx_poem_edit_token_v1）、加载时 fetchCloudEdits 应用云端修订、Esc/遮罩关闭。
+- README.md：本记录。
+
+### 测试与部署
+- 备份：视频制作/_cache/首页改造测试版_备份_第二十一轮_20261230/。
+- 本地测试：视频制作/_cache/_test_home_round21.mjs（本地 8781 + 无头 Edge 9234）exit 0、ok:true、errors []。验证：手机 390 顶部导航/动作隐藏、品牌居中（delta 0）；quickbar 13 项（往日今朝…诗词优选、主题诗词、诗词探索、挑战答题、诗词交流、原站入口）；按钮底色 #cfe2d3；hero 6 按钮两排（3+3）；年份 8 个/月份 12 个横滑；12 张近期卡片 3 行 + 品读全文与朗诵；弹窗和静态诗页均有编辑入口、有图显示查看图片、无图诗 2111 不显示且赏析为「暂无赏析」；编辑表单 mock 保存成功（不触碰生产 D1）；无横向溢出。
+- 提交 5516990 已 push origin main（经 视频制作/_cache/_ghproxy.mjs）。Cloudflare 线上部署后 BASE=https://test.bingxue2026.com/ 复跑 _test_home_round21.mjs 同样 exit 0、ok:true、errors []。
+- 未改：唐风宋雨、主站 bingxue2026.com、诗词馆、诗词网站.py、冰雪诗词_规范格式.txt、宋词三百首.txt 及赏析源文件；用户本地 index1.html 未跟踪未改动。
