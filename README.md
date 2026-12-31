@@ -708,3 +708,11 @@
 - 部署：talk-api 版本 c01a4afd-6201-412c-a06a-81605b66b9c1（DB=poem_talk_prod、DB_TEST=poem_talk_test）；测试站 main push 8bab51b；主站旧首页 master push bdf16fe（feature 同步 964412b）。正式切换 S3/S4 未开始。
 - 备份：视频制作/_cache/前期准备_20261231/{test_before,feature_before,master_before}。
 - 未改：主站新首页 feature 仅同步安装提示（964412b）；旧/新首页均保留访客统计；规范库/源 txt 等只读。
+
+## 域名迁移第一步（2026-12-31）
+
+- 旧站 Cloudflare Pages 项目 `bingxue-shici` 新增自定义域 `old.bingxue2026.com`；DNS 新增 `old` CNAME `bingxue-shici.pages.dev`（proxied）。Pages API 域名状态 active，`https://old.bingxue2026.com/` 返回 200，核心旧路由 /youxuan /poems /player /poem/2 /?edit=1 均 200（自动 clean URL 重定向）。
+- 测试新首页原站入口改指旧子域：`assets/bridge.js` `originalOrigin: 'https://old.bingxue2026.com'`；`index.html` 关于区直链改为 `https://old.bingxue2026.com/` 并显示 `old.bingxue2026.com ↗`；`bridge.js` 引用升 `?v=9`；页脚品牌仍 `bingxue2026.com`。
+- 测试脚本 `视频制作/_cache/_test_old_entry_20261231.mjs` 本地 8774 与线上 https://test.bingxue2026.com/ 均通过（ok:true、errors []）：桌面原站入口/关于区按钮/页脚按钮，手机关于区/页脚/快捷条原站按钮，全部打开 `https://old.bingxue2026.com/`；直链 href 正确；手机无横向溢出；`routes.study` 仍为独立 study 域。
+- 提交 d6fc5ad 已 push origin main，测试站部署生效。按用户决定：测试通过后暂不切主域，等待下一步决定（www 301、主域绑定、CORS/SEO 配套未做）。
+- 备份：视频制作/_cache/域名迁移准备_20261231/{index.html,bridge.js}。未改主站 bingxue2026.com、诗词馆、规范格式库、宋词三百首等只读文件。
