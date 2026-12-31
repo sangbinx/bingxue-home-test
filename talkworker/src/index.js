@@ -661,6 +661,15 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
     try {
+      // 按来源分流数据库：测试站/本地用测试库，生产站及无 Origin 默认用生产库
+      if (env.DB_TEST) {
+        let isTestOrigin = false;
+        try {
+          const o = new URL(origin);
+          isTestOrigin = o.hostname === 'test.bingxue2026.com' || o.hostname === 'localhost' || o.hostname === '127.0.0.1' || /^192\.168\./.test(o.hostname) || o.hostname.endsWith('.dsh-market.com');
+        } catch (e) {}
+        if (isTestOrigin) env = Object.assign({}, env, { DB: env.DB_TEST });
+      }
       if (path === '/api/health') return out({ ok: true, version: VERSION, now: nowIso() }, 200, origin);
       if (path === '/api/posts' && request.method === 'GET') return await handlePostsList(env, url, request, origin);
       if (path === '/api/posts' && request.method === 'POST') return await createPost(env, request, origin, ctx);

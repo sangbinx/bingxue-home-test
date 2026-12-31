@@ -4,6 +4,11 @@ compatibility_date = "2026-12-27"
 
 [[d1_databases]]
 binding = "DB"
+database_name = "poem_talk_prod"
+database_id = "969886be-3a90-45e6-a502-b696ef56e515"
+
+[[d1_databases]]
+binding = "DB_TEST"
 database_name = "poem_talk_test"
 database_id = "5bf0ff1c-8bfd-490e-ab72-23ff02749305"
 

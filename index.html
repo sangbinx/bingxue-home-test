@@ -4,18 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1b5e20">
+<link rel="manifest" href="manifest.json">
 <title>冰雪诗词 · 首页改造测试版</title>
 <meta name="description" content="冰雪诗词首页改造测试版：往日今朝、创作日历、跨年对照、二十四节气诗词、朗诵赏析、趣味互动、A4 诗笺打印。">
 <meta name="keywords" content="冰雪诗词,原创诗词,往日今朝,朗诵赏析,二十四节气诗词,诗笺打印">
 <meta name="author" content="冰雪">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="assets/seal.svg">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <link rel="stylesheet" href="assets/tangfeng.css?v=4">
 <link rel="stylesheet" href="assets/mobile-enhance.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
+
+<div class="bx-install-tip" id="bxInstallTip" hidden>
+  <span class="bx-install-tip-icon" aria-hidden="true">📱</span>
+  <span class="bx-install-tip-text" id="bxInstallTipText">点击这里安装冰雪诗词到桌面</span>
+  <button type="button" class="bx-install-tip-btn" id="bxInstallTipBtn" hidden>安装</button>
+  <button type="button" class="bx-install-tip-close" id="bxInstallTipClose" aria-label="关闭安装提示">×</button>
+</div>
 
 <header class="site-header" id="siteHeader">
   <div class="container header-inner">
@@ -575,6 +583,7 @@
   </div>
   <div class="container footer-bottom">
     <span>© 2026 冰雪诗词 · 均为诗人冰雪原创 · 每天一首，谢谢光临，欢迎常来。</span>
+    <span class="footer-visitors" aria-label="访客统计">今日访客 <strong id="todayVisitorCount">加载中</strong> 人 · 累计访问 <strong id="totalVisitorCount">加载中</strong> 次</span>
     <span>bingxue2026.com</span>
   </div>
 </footer>
@@ -676,5 +685,7 @@
 <script src="assets/talk.js?v=9"></script>
 <script src="assets/tangfeng.js?v=3"></script>
 <script src="assets/mobile-enhance.js?v=3"></script>
+<script src="assets/install-tip.js?v=1"></script>
+<script src="assets/visitor-stats.js?v=1"></script>
 </body>
 </html>
