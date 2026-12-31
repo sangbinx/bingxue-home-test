@@ -740,3 +740,17 @@
 - 备份：`视频制作/_cache/安装提示与挑战修复_20270101/{test_site,prod_feature}/`。
 - 部署：测试站 main `fd949a4`、生产 feature/home-v2 `f50a0e8` 已 push；生产 Worker `bingxue-home` 版本 `8089a31e-b42b-4de8-992b-83c9eb28714d`，域名 bingxue2026.com、old.bingxue2026.com、test.bingxue2026.com 均正常。
 
+## 菜单文案调整、趣味互动入口暂时隐藏与品牌 SEO 优化（2027-01-01）
+
+- 首页菜单与快捷条（同时改测试站与生产 feature/home-v2）：
+  - 「创作日历」→「诗词日历」；「挑战答题」→「挑战古诗词」。
+  - 暂时隐藏「趣味互动」：桌面/手机顶部导航的 `#fun` 链接用 `style="display:none"` 隐藏（保留 #fun 区块与手机快捷条初始化依赖，不删区块）；手机横向快捷条不再生成「趣味互动」项；离线提示与关于介绍不再列趣味互动。
+  - 原站入口统一更名「原网站入口」：顶部按钮、关于区「访问原网站首页」、页脚「返回原网站」；手机快捷条动作同步。链接仍指 https://old.bingxue2026.com/ 。
+- 品牌 SEO（生产首页）：title 改为「冰雪诗词网 - 冰雪诗词官网｜诗人冰雪原创诗词数字馆 · 每天一首」；动态标题「冰雪诗词网 - 冰雪诗词官网｜N 年 M 首原创诗词，每天一首」；description/keywords/OG/Twitter/JSON-LD（alternateName 冰雪诗词网（冰雪诗词数字图书馆））、H1、导语、关于区、页脚统一出现「冰雪诗词网／冰雪诗词官网」；版本升 dynamic-stats.js?v=5、mobile-enhance.js?v=4。
+- 测试：本地 `视频制作/_cache/菜单与SEO_20270101/_test_menu_seo.mjs` 15/15 通过，线上 `_test_menu_seo_online.mjs` 15/15 通过（生产+测试站桌面与 390px 手机：菜单/快捷条文案、趣味互动入口隐藏而 #fun 仍在、原网站入口、动态 title/desc、JSON-LD、版本号、手机无横向溢出、挑战弹窗正常；errors []）。截图在 `视频制作/_cache/菜单与SEO_20270101/screenshots*`。
+- 提交：测试站 main `90d83de`、生产 feature/home-v2 `5abcbed` 已 push；生产 Worker `bingxue-home` 版本 `60bb2d42-42d7-4362-a4d2-08b1cbc3c313`，sitemap.xml 首页 lastmod 更新为 2027-01-01。
+- 线上核查：主域 200 无 noindex、old 200 带 X-Robots-Tag noindex,nofollow、www 301 到主域；robots.txt 仍允许 Baiduspider/Baiduspider-mobile 并声明 sitemap；两个百度验证文件 200；Baiduspider UA 访问首页 200。百度 app 搜「冰雪/冰雪诗词」暂未见本站，后续需在百度站长平台验证、提交 sitemap/主动推送；不能保证「冰雪」单词排名。
+- 备份：`视频制作/_cache/菜单与SEO_20270101/{test_site,prod_feature}/`。未改诗词馆 master、规范格式库、诗词源文件。
+- 数据更新流程（当前）：新增诗词需同步规范库、library.js（当前无现成一键脚本）、poem/<id>.html、poems.html、sitemap.xml 并重新部署 bingxue-home Worker；建议下一步做一键更新脚本。
+
+
