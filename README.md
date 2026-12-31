@@ -684,3 +684,27 @@
 - 提交 97e0e6d「第二十二轮：全站数量日期动态化、节气节日、扶正分享卡片、A4竖排修复、六一、本地优选榜、视频卡文案」（20 files changed, +807/-34）已 push origin main，Cloudflare 自动部署到 test.bingxue2026.com。
 - 线上 BASE=https://test.bingxue2026.com/ 实测 exit 0、ok:true、errors []：首页 intro 动态显示「2019 年 9 月 2 日 / 2103 / 90 个词牌」，about/footer/calendar/crossyears/服务卡文案全部动态；节气节日按钮、五一→六一→七一（点击六一匹配 146 首展示前 12 首）；.poem-slip 扶正；视频卡「更多视频，搜抖音号，爷孙诗语」；youxuan 首页入口与探索卡均到 https://test.bingxue2026.com/youxuan（youxuan.html 经 Workers 307 到 clean URL），398/185/213、无 2042，点欣赏开弹窗 URL 留在 /youxuan，独立诗页链接 poem/857.html；7 个子页数量/日期动态正确；长诗 #171 竖排屏幕与打印媒体仿真均无横向溢出（sheetW=793.69、bodySW=550=bodyCW、sheetH=1122.52 ≤ A4）；手机 390 无溢出、quickbar 13 项含节气节日、卡片 3 行。测试脚本期望同步兼容 clean URL，本地同样 exit 0、ok:true。
 - 本地/线上测试脚本：视频制作/_cache/_test_home_round22.mjs；回归 _test_home_round21.mjs、_test_home_round20.mjs 本地均通过。
+
+
+## 前期准备（2026-12-31，正式切换前）
+
+### 用户要求
+- m24410：正式切换先不着急，先做两类前期准备并分别推线上供电脑/手机测试。旧网站首页三件：隐藏快捷方式安装提示、访客留言接入新开发的诗词交流系统、编辑按钮切到新编辑系统（新口令）并恢复显示。新首页两件：手机顶部加安装提示、页脚加回访客统计且旧/新页今后都保留访客统计。
+
+### 改动
+- `index.html`：head 加 `<link rel="manifest" href="manifest.json">`，style.css 升 v12；加 `#bxInstallTip`（手机顶部安装提示）；页脚加访客统计（`#todayVisitorCount`/`#totalVisitorCount`）；尾部加载 `assets/install-tip.js?v=1`、`assets/visitor-stats.js?v=1`。
+- `assets/install-tip.js`（新建）：仅 <=720px 且非 standalone 显示；微信/百度/头条 webview 提示用浏览器打开；iOS Safari 提示添加到主屏幕；支持 beforeinstallprompt 安装按钮；关闭状态记 sessionStorage `bx_install_tip_dismissed_v1`。
+- `assets/visitor-stats.js`（新建，与主站 feature 同源）：生产域 `bingxue2026.com`/`www` 才 POST +1，测试/本地只 GET 展示。
+- `manifest.json`、`icon-512.png`（新建，从主站 feature 复制）。
+- `assets/style.css`：升 v12；末尾追加 `.footer-visitors` 与 `.bx-install-tip` 手机顶部样式。
+- `talkworker/wrangler.toml`：DB 改绑 `poem_talk_prod`（969886be-3a90-45e6-a502-b696ef56e515），新增 `DB_TEST` 绑 `poem_talk_test`（5bf0ff1c-8bfd-490e-ab72-23ff02749305）。
+- `talkworker/src/index.js`：fetch 按 Origin 分流，test.bingxue2026.com/localhost/127.0.0.1/192.168.*/dsh-market 走 DB_TEST，生产域及无 Origin 默认走 DB。
+
+### 测试与部署
+- 本地脚本 视频制作/_cache/_test_prep_20261231.mjs（测试版 8773）：桌面安装提示隐藏、手机显示 flex、点击关闭后 sessionStorage=1 且刷新不显示；页脚访客统计显示。
+- 本地脚本 视频制作/_cache/_test_prep_old_20261231.mjs（旧首页 8776）：18 个编辑按钮可见、#installTip/#browserTip display none、无 twikoo 脚本、BXTalk 弹窗打开/关闭正常、单诗留言带上下文、编辑口令弹窗出现、修改口令面板展开、旧编辑弹窗仍有保存按钮。
+- 线上脚本 视频制作/_cache/_test_prep_online_20261231.mjs exit 0 ok:true errors []：test.bingxue2026.com 桌面安装提示 none、手机 flex、页脚访客统计有值；bingxue2026.com 旧首页编辑按钮可见、安装提示 none、交流弹窗打开（生产库空，显示还没有人留言）、单诗留言弹窗正常、编辑口令弹窗正常。
+- 线上 API 验证：`GET /api/posts` Origin `https://bingxue2026.com` 返回 items [] total 0；Origin `https://test.bingxue2026.com` 返回测试库 2 条测试帖。
+- 部署：talk-api 版本 c01a4afd-6201-412c-a06a-81605b66b9c1（DB=poem_talk_prod、DB_TEST=poem_talk_test）；测试站 main push 8bab51b；主站旧首页 master push bdf16fe（feature 同步 964412b）。正式切换 S3/S4 未开始。
+- 备份：视频制作/_cache/前期准备_20261231/{test_before,feature_before,master_before}。
+- 未改：主站新首页 feature 仅同步安装提示（964412b）；旧/新首页均保留访客统计；规范库/源 txt 等只读。
