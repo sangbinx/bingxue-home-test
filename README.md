@@ -38,6 +38,13 @@
 
 - 诗词：从 C:\Users\Lenovo\Desktop\诗词馆\index.html 的 const POEMS 同步提取 2103 首（新增 2108–2111 等，按主站最新内容及修订同步），去零宽字符后写入 data/library.js。
 - 榜单：poem_rankings_final.json，精品 185 + 优秀 213，去重 398。
+
+## 节庆诗词与再看12首（2027-01-01）
+
+- 顶部导航、页脚、手机快捷条中「节气节日」统一改为「节庆诗词」。
+- `assets/tangfeng.js` 的节气轴（`initSolar`）与节庆轴（`initFestival`）各增加分页状态与「再看 12 首」按钮（`data-tf-solar-more` / `data-tf-festival-more`），每次点击追加 12 首，全部显示后按钮隐藏；切换所选节气/节庆时重置为 12 首；版本 `tangfeng.js?v=4`。
+- `assets/mobile-enhance.js?v=5` 快捷条同步文案；`index.html` 同步版本号。
+- 本地无头 Edge 测试 `视频制作/_cache/节庆诗词与再看12首_20270101/_test_celebrate_more.mjs`：测试站与生产 feature 本地副本均通过 22 项检查（标签、版本、节气/节庆分页加载与重置、手机快捷条、无横向溢出）。
 - 页面上的数量、标题与搜索提示均由脚本按实际数据动态生成；未修改规范格式库、未修改诗词馆任何文件、未推送 GitHub、未部署线上。
 
 ## 接入原站的接口（assets/bridge.js，version 1.3.0）
