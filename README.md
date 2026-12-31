@@ -716,3 +716,15 @@
 - 测试脚本 `视频制作/_cache/_test_old_entry_20261231.mjs` 本地 8774 与线上 https://test.bingxue2026.com/ 均通过（ok:true、errors []）：桌面原站入口/关于区按钮/页脚按钮，手机关于区/页脚/快捷条原站按钮，全部打开 `https://old.bingxue2026.com/`；直链 href 正确；手机无横向溢出；`routes.study` 仍为独立 study 域。
 - 提交 d6fc5ad 已 push origin main，测试站部署生效。按用户决定：测试通过后暂不切主域，等待下一步决定（www 301、主域绑定、CORS/SEO 配套未做）。
 - 备份：视频制作/_cache/域名迁移准备_20261231/{index.html,bridge.js}。未改主站 bingxue2026.com、诗词馆、规范格式库、宋词三百首等只读文件。
+
+## 安装提示修复（2026-12-31）
+
+- 问题：顶部「📱 点击这里安装冰雪诗词到桌面」提示本身不是可点击元素，只有延迟出现的「安装」按钮可点；图标重复，iOS/微信/无 prompt 浏览器显示假提示。
+- 修复：
+  - 顶部 banner（#bxInstallTip）重构为单图标 + 可点击按钮（beforeinstallprompt 到达时显示「安装冰雪诗词到桌面」）或无 prompt 时的真实平台指引（Android 菜单 / iOS 分享 / 微信等 webview 先在浏览器打开），文案不再重复拼 📱；关闭按钮记录 sessionStorage `bx_install_tip_dismissed_v2`（仅手机）。
+  - 新增 192 图标 `icon-192.png` 并写入 `manifest.json`（保留 512）。
+  - 电脑端在页脚「关于冰雪诗词」列新增「安装到桌面」按钮（#bxInstallDeskBtn，仅桌面显示，不自动显示 banner）；有安装事件时直接触发安装，否则显示地址栏/浏览器菜单指引。
+  - 版本：`assets/style.css?v=13`、`assets/install-tip.js?v=2`。
+- 测试脚本 `视频制作/_cache/安装提示修复_20261231/_test_install.mjs`（本地 8778/8779 + 无头 Edge 9241）全部 22 项通过、ok:true、errors []：桌面入口/指引/单图标/无溢出/真实 prompt 触发/不自动弹 banner；手机 Android 指引与 prompt 后可点按钮/点击隐藏/关闭 v2 持久化/无 prompt 保持指引；微信、iOS 指引；manifest 192/512 与 icon-192；生产 feature 本地入口/资源/图标。截图在 `视频制作/_cache/安装提示修复_20261231/screenshots/`。
+- 备份：`视频制作/_cache/安装提示修复_20261231/{test_site,prod_feature}/`。未改主站 master/old 旧站、诗词馆源文件、规范库。
+
