@@ -730,3 +730,13 @@
 - 线上验证（2026-12-31）：生产 Worker 版本 `182558ed-77aa-4602-96db-c02daed2edbd`，测试站 main `8d1530e`、生产 feature/home-v2 `7abb4c2` 已推送。脚本 `视频制作/_cache/安装提示修复_20261231/_test_install_online.mjs` 输出 `online_out.json`：ok:true、errors []，10 项全部通过——生产桌面页脚入口出现、点击显示指引；手机 Android 无 prompt 显示指引、关闭写入 v2 且刷新保持；prompt 到达后显示可点按钮并触发；测试站入口正常；manifest 含 192/512 且 icon-192 200；生产 title/robots/canonical 正常。
 
 
+
+
+## 安装指引与挑战快捷入口修复（2027-01-01）
+
+- 问题：手机安装提示旧文案写死「点右上角菜单小方括弧里三个点」，不同浏览器菜单位置不同（Edge 手机在右下角），且滚动时顶部菜单可能隐藏；底部横向滑动快捷条「挑战答题」是 `<a href="#challenge">`，但 quiz.js 只绑定了顶部 `#navChallenge`，点击只改 hash 不弹窗。
+- 修复：`assets/install-tip.js` 手机指引改为「点浏览器菜单「⋮/≡」→「添加到主屏幕/安装应用」（Edge 在右下角；菜单隐藏时先滑到顶部）」；微信 webview 文案改为「在浏览器打开，再在浏览器菜单里添加到主屏幕」；桌面文案改为地址栏安装图标或浏览器菜单「安装应用/安装冰雪诗词」。`assets/quiz.js` 改为 document 级点击委托匹配 `a[href="#challenge"]`，覆盖顶部与快捷条两处入口；版本升 `quiz.js?v=11`、`install-tip.js?v=3`。
+- 测试：`视频制作/_cache/安装提示与挑战修复_20270101/_test_fix_20270101.mjs` 本地 7/7 通过（ok:true、errors []）：通用指引/Edge 指引、快捷条与顶部挑战弹窗、生产 feature 本地版本号与两个入口；`_test_fix_online_20270101.mjs` 线上（生产+测试站）6/6 通过：手机指引、快捷条挑战、顶部挑战均正常，无横向溢出。截图：`screenshots/prod_mobile_guide.png`、`prod_mobile_challenge.png`。
+- 备份：`视频制作/_cache/安装提示与挑战修复_20270101/{test_site,prod_feature}/`。
+- 部署：测试站 main `fd949a4`、生产 feature/home-v2 `f50a0e8` 已 push；生产 Worker `bingxue-home` 版本 `8089a31e-b42b-4de8-992b-83c9eb28714d`，域名 bingxue2026.com、old.bingxue2026.com、test.bingxue2026.com 均正常。
+
