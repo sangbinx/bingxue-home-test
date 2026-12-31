@@ -27,7 +27,7 @@ function corsHeaders(origin) {
 
 function originAllowed(origin) {
   if (!origin) return false;
-  if (origin === 'https://test.bingxue2026.com' || origin === 'https://bingxue2026.com') return true;
+  if (origin === 'https://test.bingxue2026.com' || origin === 'https://bingxue2026.com' || origin === 'https://old.bingxue2026.com') return true;
   if (/^https?:\/\/(?:localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3})(?::\d+)?$/.test(origin)) return true;
   if (/^https:\/\/[a-z0-9-]+\.dsh-market\.com$/.test(origin)) return true;
   return false;
