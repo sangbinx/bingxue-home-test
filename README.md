@@ -727,4 +727,6 @@
   - 版本：`assets/style.css?v=13`、`assets/install-tip.js?v=2`。
 - 测试脚本 `视频制作/_cache/安装提示修复_20261231/_test_install.mjs`（本地 8778/8779 + 无头 Edge 9241）全部 22 项通过、ok:true、errors []：桌面入口/指引/单图标/无溢出/真实 prompt 触发/不自动弹 banner；手机 Android 指引与 prompt 后可点按钮/点击隐藏/关闭 v2 持久化/无 prompt 保持指引；微信、iOS 指引；manifest 192/512 与 icon-192；生产 feature 本地入口/资源/图标。截图在 `视频制作/_cache/安装提示修复_20261231/screenshots/`。
 - 备份：`视频制作/_cache/安装提示修复_20261231/{test_site,prod_feature}/`。未改主站 master/old 旧站、诗词馆源文件、规范库。
+- 线上验证（2026-12-31）：生产 Worker 版本 `182558ed-77aa-4602-96db-c02daed2edbd`，测试站 main `8d1530e`、生产 feature/home-v2 `7abb4c2` 已推送。脚本 `视频制作/_cache/安装提示修复_20261231/_test_install_online.mjs` 输出 `online_out.json`：ok:true、errors []，10 项全部通过——生产桌面页脚入口出现、点击显示指引；手机 Android 无 prompt 显示指引、关闭写入 v2 且刷新保持；prompt 到达后显示可点按钮并触发；测试站入口正常；manifest 含 192/512 且 icon-192 200；生产 title/robots/canonical 正常。
+
 
