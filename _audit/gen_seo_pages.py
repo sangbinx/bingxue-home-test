@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""冰雪诗词 · 首页改造测试版：从 data/library.js 生成全部静态诗页。
+"""冰雪诗词 · 网站测试版：从 data/library.js 生成全部静态诗页。
 
 只写 poem/*.html；测试版全站 noindex，不写 sitemap、不写 canonical/og/JSON-LD，
 不引用 poem-dynamic.js（上下篇与同月同日已预计算，避免每页加载全库）。
-仅使用 Python 标准库，在 首页改造测试版 目录内运行：
+仅使用 Python 标准库，在 网站测试版 目录内运行：
   python _audit/gen_seo_pages.py
 """
 import collections

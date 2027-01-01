@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冰雪诗词 · 分类库测试台</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#1b2a23;--muted:#68766d;--line:#e3e9e2;--bg:#f7f9f4;--card:#fff;--green:#1f6b45;--red:#b23a2e;--gold:#bf8a2b}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Serif SC","Songti SC",SimSun,serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:#1e4d35;color:#fff;padding:16px 18px}header h1{margin:0;font-size:20px;font-weight:600;letter-spacing:1px}
+header p{margin:4px 0 0;font-size:12px;opacity:.9}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.card b{font-size:20px;color:var(--green);display:block}.card span{font-size:12px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search],button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cfd8cf;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=search]{flex:1;min-width:200px}button{cursor:pointer}button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;background:#f5f8f4;color:#24523a;cursor:pointer}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green)}.chip small{opacity:.8}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button.active{background:#1e4d35;color:#fff;border-color:#1e4d35}
+.list{display:grid;gap:10px}.item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px;cursor:pointer}
+.item:hover{border-color:#b7cdbb}.item h3{margin:0 0 4px;font-size:16px}.meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:6px}
+.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;background:#eef5ee;color:#24523a;border:1px solid #dce9dc;margin:2px 4px 2px 0}
+.badge.gold{background:#fff6e3;color:#8a5a08;border-color:#eed7a4}.badge.red{background:#fdf0ed;color:#a5362b;border-color:#f0cdc7}.badge.blue{background:#edf4fd;color:#23558a;border-color:#cfe0f2}
+.preview{font-size:13px;color:#4d5b52;white-space:pre-wrap}.empty{text-align:center;color:var(--muted);padding:30px}
+.more{text-align:center;margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(20,35,28,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:9}.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:12px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+.modal-box h2{margin:0 0 4px;font-size:20px}.close{float:right;border:none;background:#eef2ee;border-radius:50%;width:30px;height:30px;font-size:18px}
+.poem-body{font-size:17px;line-height:1.9;white-space:pre-wrap;border-left:3px solid #d7b45b;padding-left:12px;margin:12px 0}
+.bar-row{display:grid;grid-template-columns:160px 1fr 50px;align-items:center;gap:8px;margin:4px 0;font-size:12px}.bar{background:#eef3ee;border-radius:4px;height:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:120px 1fr 40px}}
+.hint{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>冰雪诗词 · 分类库测试台</h1>
+<p>SQLite 主库 + Excel 工作台的只读预览 · 仅用于核对分类、检索与筛选，不修改网站</p>
+</header>
+<div class="wrap"><p class="hint"><a href="../">← 返回网站测试版首页</a></p>
+<div class="cards" id="cards"></div>
+<div class="tabs"><button class="active" data-tab="browse">检索浏览</button><button data-tab="stats">分类统计</button><button data-tab="guide">使用说明</button></div>
+<div id="tab-browse">
+<div class="panel">
+<div class="filters">
+<input type="search" id="q" placeholder="搜索诗号、标题、正文、主题/标签，如 109 / 沁园春 / 孙女">
+<select id="theme"><option value="">全部一级主题</option></select>
+<select id="sub"><option value="">全部二级标签</option></select>
+<select id="style"><option value="">全部体裁</option></select>
+<select id="rank"><option value="">全部优选</option><option value="精品">精品</option><option value="优秀">优秀</option><option value="no">非优选</option></select>
+<select id="old"><option value="">全部旧10主题</option></select>
+<label class="hint"><input type="checkbox" id="video"> 仅看已出片</label>
+<button id="reset" class="primary">重置</button>
+</div>
+<div class="chips" id="themeChips"></div>
+<div class="hint" id="summary" style="margin-top:8px"></div>
+</div>
+<div class="list" id="list"></div>
+<div class="more" id="moreWrap"><button id="more" class="primary hidden">再看 30 首</button></div>
+</div>
+<div id="tab-stats" class="hidden">
+<div class="panel"><h3 style="margin-top:0">一级主题</h3><div id="themeBars"></div></div>
+<div class="stats-grid">
+<div class="panel"><h3 style="margin-top:0">体裁</h3><div id="genreBars"></div></div>
+<div class="panel"><h3 style="margin-top:0">旧10主题（兼容）</h3><div id="oldBars"></div></div>
+</div>
+</div>
+<div id="tab-guide" class="hidden">
+<div class="panel">
+<h3 style="margin-top:0">这份测试网页是什么</h3>
+<p>数据来自 <code>成品/诗词分类库/诗词分类.db</code> 导出的 <code>data.js</code>，本页只读，不改任何数据；测试站页面由本机导出同步。</p>
+<ul>
+<li>可按诗号、标题、正文、一级主题、二级标签、体裁、优选、旧10主题、是否出片筛选。</li>
+<li>点击任意诗卡查看完整正文、一级/二级标签、旧10主题、优选与视频/发布状态。</li>
+<li>人工修订分类：打开 <code>成品/诗词分类库/诗词分类_2103首.xlsx</code>，修改橙色表头列，然后运行导入 dry-run / apply。</li>
+<li>数据库是主库；从源重新构建会重置人工修改，请日常核对后用 Excel 导入。</li>
+</ul>
+<p class="hint">更新网页数据命令：<code>python 视频制作/诗词分类库.py export</code>，再刷新本页。</p>
+</div>
+</div>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal">×</button><div id="modalBody"></div></div></div>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.POEM_CATEGORY_DATA || {poems:[],themes:[],old_themes:[],stats:{}};
+var state = {q:'',theme:'',sub:'',style:'',rank:'',old:'',video:false,shown:30};
+var els = function(id){return document.getElementById(id)};
+var elq = els('q'), elTheme=els('theme'), elSub=els('sub'), elStyle=els('style'), elRank=els('rank'), elOld=els('old'), elVideo=els('video');
+function fmt(n){return (n||0).toLocaleString('zh-CN')}
+function renderCards(){
+  var s=D.stats||{};
+  els('cards').innerHTML = '<div class="card"><b>'+fmt(s.poem_count)+'</b><span>诗词总数</span></div>'+
+    '<div class="card"><b>'+fmt(s.theme_tag_count)+'</b><span>一级主题标签（首·可多标签）</span></div>'+
+    '<div class="card"><b>'+fmt(s.subtag_relation_count)+'</b><span>二级细分关系</span></div>'+
+    '<div class="card"><b>'+fmt((s.rank_counts||{})['精品']||0)+' / '+fmt((s.rank_counts||{})['优秀']||0)+'</b><span>精品 / 优秀</span></div>';
+}
+function initSelects(){
+  elTheme.innerHTML='<option value="">全部一级主题</option>'+D.themes.map(function(t){return '<option value="'+t.code+'">'+t.code+' '+t.name+'（'+t.count+'）</option>'}).join('');
+  elOld.innerHTML='<option value="">全部旧10主题</option>'+D.old_themes.map(function(t){return '<option value="'+t+'">'+t+'</option>'}).join('');
+  var styles = Object.keys((D.stats||{}).style_counts||{});
+  elStyle.innerHTML='<option value="">全部体裁</option>'+styles.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
+  renderThemeChips();
+}
+function renderThemeChips(){
+  els('themeChips').innerHTML = '<span class="chip '+(state.theme===''?'active':'')+'" data-code="">全部</span>' + D.themes.map(function(t){
+    return '<span class="chip '+(state.theme===t.code?'active':'')+'" data-code="'+t.code+'">'+t.code+' '+t.name+' <small>'+t.count+'</small></span>';
+  }).join('');
+}
+function renderSubSelect(){
+  var t = D.themes.filter(function(x){return x.code===state.theme})[0];
+  var subs = t ? t.subs : [];
+  if(state.theme){
+    elSub.innerHTML='<option value="">全部二级标签</option>'+subs.map(function(s){return '<option value="'+s.code+'">'+s.code+' '+s.name+'（'+s.count+'）</option>'}).join('');
+    elSub.disabled=false;
+  } else {
+    elSub.innerHTML='<option value="">全部二级标签（先选一级主题）</option>';
+    elSub.disabled=true; state.sub='';
+  }
+  elSub.value=state.sub;
+}
+function textOf(p){
+  var tagText = p.themes.map(function(t){return t.code+' '+t.name+' '+t.subs.map(function(s){return s.code+' '+s.name}).join(' ')}).join(' ');
+  return (p.id+' '+p.title+' '+p.date+' '+p.genre+' '+p.body+' '+tagText+' '+p.old_themes.join(' ')).toLowerCase();
+}
+function filtered(){
+  var q=state.q.toLowerCase().trim();
+  return D.poems.filter(function(p){
+    if(q && textOf(p).indexOf(q)<0) return false;
+    if(state.theme && !p.themes.some(function(t){return t.code===state.theme})) return false;
+    if(state.sub && !p.themes.some(function(t){return t.code===state.theme && t.subs.some(function(s){return s.code===state.sub})})) return false;
+    if(state.style && p.style!==state.style) return false;
+    if(state.old && p.old_themes.indexOf(state.old)<0) return false;
+    if(state.rank){
+      var lv = p.rank ? p.rank.level : '';
+      if(state.rank==='no'){ if(lv) return false; }
+      else if(lv!==state.rank) return false;
+    }
+    if(state.video && !p.video.has) return false;
+    return true;
+  });
+}
+function badge(text,cls){return '<span class="badge '+(cls||'')+'">'+text+'</span>'}
+function renderList(){
+  var arr=filtered();
+  els('summary').textContent='符合条件 '+arr.length+' 首'+(state.theme?' · 一级主题 '+state.theme:'')+(state.sub?' · 二级标签 '+state.sub:'');
+  var slice=arr.slice(0,state.shown);
+  els('list').innerHTML=slice.length?slice.map(function(p){
+    var tags=p.themes.map(function(t){return badge(t.code+' '+t.name,t.code==='T01'?'blue':'')}).join('');
+    var subs=p.themes.reduce(function(a,t){return a.concat(t.subs.map(function(s){return badge(s.code+' '+s.name,'gold')}))},[]).join('');
+    return '<div class="item" data-id="'+p.id+'">'+
+      '<h3>第 '+p.id+' 首 · '+esc(p.title)+'</h3>'+
+      '<div class="meta"><span>'+esc(p.date)+'</span><span>'+esc(p.style)+(p.cipai?' · '+esc(p.cipai):'')+'</span>'+
+      (p.rank?badge(p.rank.level,'red'):'')+(p.video.has?badge('已出片','blue'):'')+'</div>'+
+      '<div>'+tags+'</div><div>'+subs+'</div>'+
+      '<div class="preview">'+esc((p.body||'').split('\n').slice(0,2).join(' / '))+'</div></div>';
+  }).join(''):'<div class="empty">没有符合条件的诗词。</div>';
+  els('more').classList.toggle('hidden', arr.length<=state.shown);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function openPoem(pid){
+  var p=D.poems.filter(function(x){return x.id===pid})[0]; if(!p) return;
+  var tags=p.themes.map(function(t){return '<div style="margin-top:6px"><b>'+t.code+' '+t.name+'</b> '+t.subs.map(function(s){return badge(s.code+' '+s.name,'gold')}).join('')+'</div>'}).join('');
+  var meta='<div class="meta"><span>第 '+p.id+' 首</span><span>'+esc(p.date)+'</span><span>'+esc(p.style)+(p.cipai?' · '+esc(p.cipai):'')+'</span>'+
+    (p.rank?badge(p.rank.level+' · '+p.rank.group,'red'):'')+(p.video.has?badge('已出片 '+(p.video.palette||''),'blue'):'')+'</div>';
+  var pubs='<div class="meta"><span>发布：抖音 '+(p.publish.douyin||'—')+' · 微博 '+(p.publish.weibo||'—')+' · 视频号 '+(p.publish.channels||'—')+'</span>'+(p.video.path?'<span>'+esc(p.video.path)+'</span>':'')+'</div>';
+  els('modalBody').innerHTML='<h2>'+esc(p.title)+'</h2>'+meta+'<div class="poem-body">'+esc(p.body)+'</div>'+
+    '<h3 style="margin:8px 0">一级 / 二级标签</h3>'+tags+
+    '<h3 style="margin:10px 0 4px">旧10主题（兼容）</h3><div>'+p.old_themes.map(function(t){return badge(t)}).join('')+'</div>'+pubs+
+    (p.note?'<h3 style="margin:10px 0 4px">备注</h3><div>'+esc(p.note)+'</div>':'');
+  els('modal').classList.add('open');
+}
+function renderStats(){
+  var s=D.stats||{};
+  function bars(target, rows, max){
+    els(target).innerHTML=rows.map(function(r){return '<div class="bar-row"><span title="'+esc(r[0])+'">'+esc(r[0])+'</span><div class="bar"><i style="width:'+(max?Math.round(r[1]/max*100):0)+'%"></i></div><b>'+fmt(r[1])+'</b></div>'}).join('');
+  }
+  var tc=(s.theme_counts||{}); var rows=D.themes.map(function(t){return [t.code+' '+t.name, tc[t.code]||0]});
+  bars('themeBars',rows,Math.max.apply(null,rows.map(function(r){return r[1]}).concat([1])));
+  var gc=s.genre_counts||{}; var grows=Object.keys(gc).map(function(g){return [g,gc[g]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,20);
+  bars('genreBars',grows,Math.max.apply(null,grows.map(function(r){return r[1]}).concat([1])));
+  var oc=s.old_theme_counts||{}; var orows=D.old_themes.map(function(t){return [t,oc[t]||0]});
+  bars('oldBars',orows,Math.max.apply(null,orows.map(function(r){return r[1]}).concat([1])));
+}
+function refresh(){state.shown=30;renderList()}
+elq.addEventListener('input',function(){state.q=elq.value;refresh()});
+elTheme.addEventListener('change',function(){state.theme=elTheme.value;state.sub='';renderSubSelect();renderThemeChips();refresh()});
+elSub.addEventListener('change',function(){state.sub=elSub.value;refresh()});
+elStyle.addEventListener('change',function(){state.style=elStyle.value;refresh()});
+elRank.addEventListener('change',function(){state.rank=elRank.value;refresh()});
+elOld.addEventListener('change',function(){state.old=elOld.value;refresh()});
+elVideo.addEventListener('change',function(){state.video=elVideo.checked;refresh()});
+els('reset').addEventListener('click',function(){state={q:'',theme:'',sub:'',style:'',rank:'',old:'',video:false,shown:30};elq.value='';elTheme.value='';elStyle.value='';elRank.value='';elOld.value='';elVideo.checked=false;renderSubSelect();renderThemeChips();renderList()});
+els('themeChips').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;state.theme=c.getAttribute('data-code');elTheme.value=state.theme;state.sub='';renderSubSelect();renderThemeChips();refresh()});
+els('list').addEventListener('click',function(e){var item=e.target.closest('.item');if(item)openPoem(item.getAttribute('data-id'))});
+els('more').addEventListener('click',function(){state.shown+=30;renderList()});
+els('closeModal').addEventListener('click',function(){els('modal').classList.remove('open')});
+els('modal').addEventListener('click',function(e){if(e.target===els('modal'))els('modal').classList.remove('open')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')els('modal').classList.remove('open')});
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');
+  var tab=b.getAttribute('data-tab');['browse','stats','guide'].forEach(function(t){els('tab-'+t).classList.toggle('hidden',t!==tab)});
+  if(tab==='stats')renderStats();
+})});
+renderCards();initSelects();renderSubSelect();renderList();renderStats();
+})();
+</script>
+</body>
+</html>

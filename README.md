@@ -1,4 +1,4 @@
-# 冰雪诗词 · 首页改造测试版
+# 冰雪诗词 · 网站测试版
 
 独立测试版，只包含新版首页；**不改原站、不改原主脚本、不改 冰雪诗词_规范格式.txt**。
 
@@ -771,3 +771,12 @@
 - 备份：`视频制作/_cache/节庆严格匹配_20270101/{test_site,prod_feature}/`。未改旧站 master、规范格式库、诗词源 txt。
 
 
+
+
+## 测试站改名与分类库测试页（2027-01-01）
+
+- 工作区目录由 `首页改造测试版` 改名为 `网站测试版`，测试站仍部署在 https://test.bingxue2026.com/ （Cloudflare Workers 项目 bingxue-home-test，git 仓库 main 分支）。
+- 新增 `fenlei/` 目录：`fenlei/index.html` 与 `fenlei/data.js` 为诗词分类库只读预览页（SQLite 主库导出，2103 首、18 个一级主题、78 个二级标签、3011 条二级关系）；线上地址 https://test.bingxue2026.com/fenlei/ ，保持 noindex/nofollow。
+- 首页页脚「关于冰雪诗词网」栏新增内部入口「分类库测试台（内部）」。
+- `视频制作/诗词分类库.py` 已改：源 library 路径指向 `网站测试版/data/library.js`；`export` 时同步写出 `成品/诗词分类库/网页/` 与 `网站测试版/fenlei/`（data.js 与 index.html）。
+- 历史轮次记录/备份目录中仍保留原「首页改造测试版」名称，属历史归档，未批量改名。
